@@ -42,6 +42,10 @@ def main(config):
 
     total_start_time = time.time()
 
+    print('config:')
+    print(config)
+    print('')
+
     # Add file logging besides stdout
     file_handler = logging.FileHandler(os.path.join(config['output_dir'], 'output.log'))
     logger.addHandler(file_handler)
@@ -61,6 +65,10 @@ def main(config):
     data_class = data_factory[config['data_class']]
     my_data = data_class(config['data_dir'], pattern=config['pattern'], n_proc=config['n_proc'], limit_size=config['limit_size'], config=config)
     feat_dim = my_data.feature_df.shape[1]  # dimensionality of data features
+
+    # print(my_data.feature_df.head(11000))
+    # exit()
+
     if config['task'] == 'classification':
         validation_method = 'StratifiedShuffleSplit'
         labels = my_data.labels_df.values.flatten()
@@ -87,6 +95,7 @@ def main(config):
         val_data = data_class(config['data_dir'], pattern=config['val_pattern'], n_proc=-1, config=config)
         val_indices = val_data.all_IDs
 
+   
     # Note: currently a validation set must exist, either with `val_pattern` or `val_ratio`
     # Using a `val_pattern` means that `val_ratio` == 0 and `test_ratio` == 0
     if config['val_ratio'] > 0:
@@ -154,7 +163,6 @@ def main(config):
     logger.info("Total number of parameters: {}".format(utils.count_parameters(model)))
     logger.info("Trainable parameters: {}".format(utils.count_parameters(model, trainable=True)))
 
-
     # Initialize optimizer
 
     if config['global_reg']:
@@ -192,14 +200,14 @@ def main(config):
                                  pin_memory=True,
                                  collate_fn=lambda x: collate_fn(x, max_len=model.max_len))
         test_evaluator = runner_class(model, test_loader, device, loss_module,
-                                            print_interval=config['print_interval'], console=config['console'])
+                                      print_interval=config['print_interval'], console=config['console'])
         aggr_metrics_test, per_batch_test = test_evaluator.evaluate(keep_all=True)
         print_str = 'Test Summary: '
         for k, v in aggr_metrics_test.items():
             print_str += '{}: {:8f} | '.format(k, v)
         logger.info(print_str)
         return
-    
+
     # Initialize data generators
     dataset_class, collate_fn, runner_class = pipeline_factory(config)
     val_dataset = dataset_class(val_data, val_indices)
@@ -221,9 +229,9 @@ def main(config):
                               collate_fn=lambda x: collate_fn(x, max_len=model.max_len))
 
     trainer = runner_class(model, train_loader, device, loss_module, optimizer, l2_reg=output_reg,
-                                 print_interval=config['print_interval'], console=config['console'])
+                           print_interval=config['print_interval'], console=config['console'])
     val_evaluator = runner_class(model, val_loader, device, loss_module,
-                                       print_interval=config['print_interval'], console=config['console'])
+                                 print_interval=config['print_interval'], console=config['console'])
 
     tensorboard_writer = SummaryWriter(config['tensorboard_dir'])
 
