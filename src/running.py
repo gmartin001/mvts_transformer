@@ -385,6 +385,9 @@ class SupervisedRunner(BaseRunner):
         if isinstance(args[3], torch.nn.CrossEntropyLoss):
             self.classification = True  # True if classification, False if regression
             self.analyzer = analysis.Analyzer(print_conf_mat=True)
+        elif isinstance(args[3], torch.nn.Module):
+            self.classification = True  # True if classification, False if regression
+            self.analyzer = analysis.Analyzer(print_conf_mat=True)
         else:
             self.classification = False
 

@@ -11,7 +11,10 @@ def get_loss_module(config):
         return MaskedMSELoss(reduction='none')  # outputs loss for each batch element
 
     if task == "classification":
-        return NoFussCrossEntropyLoss(reduction='none')  # outputs loss for each batch sample
+        return CrossEntropyFocalLoss(reduction='none')  # outputs loss for each batch sample
+
+    # if task == "classification":
+    #     return NoFussCrossEntropyLoss(reduction='none')  # outputs loss for each batch sample
 
     if task == "regression":
         return nn.MSELoss(reduction='none')  # outputs loss for each batch sample
@@ -37,6 +40,77 @@ class NoFussCrossEntropyLoss(nn.CrossEntropyLoss):
     def forward(self, inp, target):
         return F.cross_entropy(inp, target.long().squeeze(), weight=self.weight,
                                ignore_index=self.ignore_index, reduction=self.reduction)
+
+class CrossEntropyFocalLoss(nn.Module):
+    """
+    Loss used in RetinaNet for dense detection: https://arxiv.org/abs/1708.02002.
+
+    Ref: https://pytorch.org/vision/main/_modules/torchvision/ops/focal_loss.html
+
+    Args:
+        inputs (Tensor): A float tensor of arbitrary shape.
+                The predictions for each example.
+        targets (Tensor): A float tensor with the same shape as inputs. Stores the binary
+                classification label for each element in inputs
+                (0 for the negative class and 1 for the positive class).
+        alpha (float): Weighting factor in range (0,1) to balance
+                positive vs negative examples or -1 for ignore. Default: ``0.25``.
+        gamma (float): Exponent of the modulating factor (1 - p_t) to
+                balance easy vs hard examples. Default: ``2``.
+        reduction (string): ``'none'`` | ``'mean'`` | ``'sum'``
+                ``'none'``: No reduction will be applied to the output.
+                ``'mean'``: The output will be averaged.
+                ``'sum'``: The output will be summed. Default: ``'none'``.
+    Returns:
+        Loss tensor with the reduction option applied.
+    """
+    def __init__(self,
+                 alpha: float = 0.25,
+                 gamma: float = 2,
+                 reduction: str = 'none') -> torch.Tensor:
+
+        super(CrossEntropyFocalLoss, self).__init__()
+
+        self.alpha = self.alpha = torch.tensor([alpha, 1-alpha])
+        self.gamma = gamma
+        self.reduction = reduction
+
+    def forward(self, inputs: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+        # print(f'inputs.shape: {inputs.shape} inputs.dtype: {inputs.dtype}')
+        # print(f'targets.shape: {targets.shape}')
+
+        # print(f'inputs: {inputs}')
+        # print(f'targets: {targets}')
+
+        # targets = targets.type(torch.long)
+        targets = torch.squeeze(targets)
+        targets = targets.long()
+        targets = F.one_hot(targets, num_classes=2)
+
+        targets = targets.type(torch.float)
+
+        # print(f'targets.shape: {targets.shape} targets.dtype: {targets.dtype}')
+        # print(f'targets: {targets}')
+
+        # exit()
+
+        bce_loss = F.binary_cross_entropy_with_logits(inputs, targets, reduction="sum")
+        targets = targets.type(torch.long)
+        at = self.alpha.gather(0, targets.data.view(-1))
+        pt = torch.exp(-bce_loss)
+        loss = at*(1-pt)**self.gamma * bce_loss
+        # Check reduction option and return loss accordingly
+        if self.reduction == "none":
+            pass
+        elif self.reduction == "mean":
+            loss = loss.mean()
+        elif self.reduction == "sum":
+            loss = loss.sum()
+        else:
+            raise ValueError(
+                f"Invalid Value for arg 'reduction': '{self.reduction} \n Supported reduction modes: 'none', 'mean', 'sum'"
+            )
+        return loss
 
 
 class MaskedMSELoss(nn.Module):
