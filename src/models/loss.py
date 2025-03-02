@@ -71,9 +71,18 @@ class CrossEntropyFocalLoss(nn.Module):
 
         super(CrossEntropyFocalLoss, self).__init__()
 
-        self.alpha = self.alpha = torch.tensor([alpha, 1-alpha])
-        self.gamma = gamma
+        self.alpha = torch.tensor([alpha, 1-alpha])
+        # self.gamma = gamma
+        self.gamma = torch.tensor(gamma)
         self.reduction = reduction
+
+        if torch.cuda.is_available():
+            # print('cuda is available')
+            # Get the GPU device
+            device = torch.device('cuda')
+            # Move the tensor to the GPU
+            self.alpha = self.alpha.to(device)
+            self.gamma = self.gamma.to(device)
 
     def forward(self, inputs: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
         # print(f'inputs.shape: {inputs.shape} inputs.dtype: {inputs.dtype}')
@@ -88,6 +97,14 @@ class CrossEntropyFocalLoss(nn.Module):
         targets = F.one_hot(targets, num_classes=2)
 
         targets = targets.type(torch.float)
+
+        if torch.cuda.is_available():
+            # print('cuda is available')
+            # Get the GPU device
+            device = torch.device('cuda')
+            # Move the tensor to the GPU
+            inputs = inputs.to(device)
+            targets = targets.to(device)
 
         # print(f'targets.shape: {targets.shape} targets.dtype: {targets.dtype}')
         # print(f'targets: {targets}')
