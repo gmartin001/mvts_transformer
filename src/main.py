@@ -20,6 +20,7 @@ import json
 
 # 3rd party packages
 from tqdm import tqdm
+os.environ['CUDA_VISIBLE_DEVICES'] = '0,1,2,3' # Use GPUs 0 thru 3
 import torch
 from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
@@ -55,7 +56,7 @@ def main(config):
     if config['seed'] is not None:
         torch.manual_seed(config['seed'])
 
-    device = torch.device('cuda' if (torch.cuda.is_available() and config['gpu'] != '-1') else 'cpu')
+    device = torch.device(f'cuda:{config["gpu"]}' if (torch.cuda.is_available() and config['gpu'] != '-1') else 'cpu')
     logger.info("Using device: {}".format(device))
     if device == 'cuda':
         logger.info("Device index: {}".format(torch.cuda.current_device()))
