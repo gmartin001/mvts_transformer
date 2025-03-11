@@ -79,20 +79,20 @@ if __name__ == "__main__":
     parser.add_argument(
         "--train_path",
         type=str,
-        default="classification/rpcs_datasets/train_df_2.csv",
+        default="classification/rpcs_datasets/train_df_group_cluster_0_days.csv",
         help="path to train_df.csv",
     )
     parser.add_argument(
         "--valid_path",
         type=str,
-        default="classification/rpcs_datasets/val_df_2.csv",
+        default="classification/rpcs_datasets/val_df_group_cluster_0_days.csv",
         help="path to valid_df.csv",
     )
 
     parser.add_argument(
         "--test_path",
         type=str,
-        default="classification/rpcs_datasets/test_df_2.csv",
+        default="classification/rpcs_datasets/test_df_group_cluster_0_days.csv",
         help="path to test_df.csv",
     )
 
