@@ -40,4 +40,4 @@ def train_test_split_by_events(df, target_column='risk_on', test_size=0.3, n_tim
         i_split = i_risk_off_transitions[nth_risk_off_transition_before_split]
     # Set limits on split index and convert to integer
     i_split = int(np.clip(i_split, 0, n_rows-1))
-    return i_split
+    return (i_split, i_risk_on_transitions, i_risk_off_transitions, n_risk_on_transitions, n_risk_off_transitions)
