@@ -98,6 +98,9 @@ class CrossEntropyFocalLoss(nn.Module):
 
         targets = targets.type(torch.float)
 
+        if targets.shape != inputs.shape:
+            targets = torch.unsqueeze(targets, 0)
+
         if torch.cuda.is_available():
             # print('cuda is available')
             # Get the GPU device
