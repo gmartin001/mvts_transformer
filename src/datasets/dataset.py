@@ -110,7 +110,16 @@ def collate_superv(data, max_len=None):
     X = torch.zeros(batch_size, max_len, features[0].shape[-1])  # (batch_size, padded_length, feat_dim)
     for i in range(batch_size):
         end = min(lengths[i], max_len)
-        X[i, :end, :] = features[i][:end, :]
+        if len(features[i].size()) != 2:
+            samples = features[i]
+            samples = torch.unsqueeze(samples, 0)
+            lengths[i] = 1
+            end = 1
+            # print(f'i: {i} batch_size: {batch_size} lengths[i]: {lengths[i]} max_len: {max_len} end: {end} features[i].shape: {samples.shape}')
+            X[i, :end, :] = samples[:end, :]
+        else:
+            # print(f'i: {i} batch_size: {batch_size} lengths[i]: {lengths[i]} max_len: {max_len} end: {end} features[i].shape: {features[i].shape}')
+            X[i, :end, :] = features[i][:end, :]
 
     targets = torch.stack(labels, dim=0)  # (batch_size, num_labels)
 
