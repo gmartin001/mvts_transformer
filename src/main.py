@@ -203,9 +203,10 @@ def main(config):
         test_evaluator = runner_class(model, test_loader, device, loss_module,
                                       print_interval=config['print_interval'], console=config['console'])
         aggr_metrics_test, per_batch_test = test_evaluator.evaluate(keep_all=True)
-        print_str = 'Test Summary: '
+        print_str = '\nTest Summary: '
         for k, v in aggr_metrics_test.items():
-            print_str += '{}: {:8f} | '.format(k, v)
+            # print_str += '{}: {:8f} | '.format(k, v)
+            print_str += f'\n\t{k}: {v} | '
         logger.info(print_str)
         return
 
