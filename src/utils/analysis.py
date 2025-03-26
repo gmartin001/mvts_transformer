@@ -429,9 +429,21 @@ class Analyzer(object):
         # Confusion matrix
         ConfMatrix = metrics.confusion_matrix(y_true, y_pred)
 
+        FN = ConfMatrix[0,1]
+        FP = ConfMatrix[1,0]
+        TP = ConfMatrix[1,1]
+
+        self.PPV = TP / (FN + TP)
+        self.MISS = FP / (FP + TP)
+
         if self.print_conf_mat:
             print_confusion_matrix(ConfMatrix, label_strings=self.existing_class_names, title='Confusion matrix')
             print('\n')
+
+            print(f'PPV  = {self.PPV:0.2f}')
+            print(f'MISS = {self.MISS:0.2f}')
+            print('\n')
+            
         if self.plot:
             plt.figure()
             plot_confusion_matrix(ConfMatrix, self.existing_class_names)
