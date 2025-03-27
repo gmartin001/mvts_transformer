@@ -443,7 +443,7 @@ class Analyzer(object):
             print(f'PPV  = {self.PPV:0.2f}')
             print(f'MISS = {self.MISS:0.2f}')
             print('\n')
-            
+
         if self.plot:
             plt.figure()
             plot_confusion_matrix(ConfMatrix, self.existing_class_names)
@@ -487,4 +487,4 @@ class Analyzer(object):
         self.prec_rec_histogram(self.precision, self.recall)
 
         return {"total_accuracy": self.total_accuracy, "precision": self.precision, "recall": self.recall,
-                "f1": self.f1, "support": self.support, "prec_avg": self.prec_avg, "rec_avg": self.rec_avg}
+                "f1": self.f1, "support": self.support, "prec_avg": self.prec_avg, "rec_avg": self.rec_avg, "PPV": self.PPV, "MISS_Rate": self.MISS}

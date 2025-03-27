@@ -17,6 +17,7 @@ import sys
 import time
 import pickle
 import json
+import numpy as np
 
 # 3rd party packages
 from tqdm import tqdm
@@ -256,7 +257,8 @@ def main(config):
         print()
         print_str = 'Epoch {} Training Summary: '.format(epoch)
         for k, v in aggr_metrics_train.items():
-            tensorboard_writer.add_scalar('{}/train'.format(k), v, epoch)
+            # tensorboard_writer.add_scalar('{}/train'.format(k), v, epoch)
+            tensorboard_writer.add_scalar(f'{k}/train', np.array([v]), epoch)
             print_str += '{}: {:8f} | '.format(k, v)
         logger.info(print_str)
         logger.info("Epoch runtime: {} hours, {} minutes, {} seconds\n".format(*utils.readable_time(epoch_runtime)))

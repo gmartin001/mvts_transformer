@@ -205,7 +205,8 @@ def validate(val_evaluator, tensorboard_writer, config, best_metrics, best_value
     print()
     print_str = 'Epoch {} Validation Summary: '.format(epoch)
     for k, v in aggr_metrics.items():
-        tensorboard_writer.add_scalar('{}/val'.format(k), v, epoch)
+        # tensorboard_writer.add_scalar('{}/val'.format(k), v, epoch)
+        tensorboard_writer.add_scalar(f'{k}/val', np.array([v]), epoch)
         print_str += '{}: {:8f} | '.format(k, v)
     logger.info(print_str)
 
@@ -477,7 +478,8 @@ class SupervisedRunner(BaseRunner):
 
         if self.classification:
             predictions = torch.from_numpy(np.concatenate(per_batch['predictions'], axis=0))
-            probs = torch.nn.functional.softmax(predictions)  # (total_samples, num_classes) est. prob. for each class and sample
+            # print(f'predictions.shape: {predictions.shape}')
+            probs = torch.nn.functional.softmax(predictions, dim=1)  # (total_samples, num_classes) est. prob. for each class and sample
             predictions = torch.argmax(probs, dim=1).cpu().numpy()  # (total_samples,) int class index for each sample
             probs = probs.cpu().numpy()
             targets = np.concatenate(per_batch['targets'], axis=0).flatten()
@@ -486,6 +488,8 @@ class SupervisedRunner(BaseRunner):
 
             self.epoch_metrics['accuracy'] = metrics_dict['total_accuracy']  # same as average recall over all classes
             self.epoch_metrics['precision'] = metrics_dict['prec_avg']  # average precision over all classes
+            self.epoch_metrics['PPV'] = metrics_dict['PPV']  # positive prediction over all classes
+            self.epoch_metrics['MISS_Rate'] = metrics_dict['MISS_Rate']  # MISS rate over all classes
 
             if self.model.num_classes == 2:
                 false_pos_rate, true_pos_rate, _ = sklearn.metrics.roc_curve(targets, probs[:, 1])  # 1D scores needed
