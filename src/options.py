@@ -162,6 +162,12 @@ class Options(object):
                                  help='Activation to be used in transformer encoder')
         self.parser.add_argument('--normalization_layer', choices={'BatchNorm', 'LayerNorm'}, default='BatchNorm',
                                  help='Normalization layer to be used internally in transformer encoder')
+        self.parser.add_argument('--focal_loss', action='store_true',
+                                 help='If set, will use focal_loss')
+        self.parser.add_argument('--focal_loss_alpha', type=float, default=0.25,
+                                 help='Focal loss alpha')
+        self.parser.add_argument('--focal_loss_gamma', type=float, default=2.0,
+                                 help='Focal loss gamma')
 
     def parse(self):
 

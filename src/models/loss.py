@@ -11,10 +11,13 @@ def get_loss_module(config):
         return MaskedMSELoss(reduction='none')  # outputs loss for each batch element
 
     if task == "classification":
-        return CrossEntropyFocalLoss(reduction='none')  # outputs loss for each batch sample
 
-    # if task == "classification":
-    #     return NoFussCrossEntropyLoss(reduction='none')  # outputs loss for each batch sample
+        if config['focal_loss']:
+             return CrossEntropyFocalLoss(alpha=config['focal_loss_alpha'],
+                                         gamma=config['focal_loss_gamma'],
+                                         reduction='none')  # outputs loss for each batch sample
+        else:
+            return NoFussCrossEntropyLoss(reduction='none')  # outputs loss for each batch sample
 
     if task == "regression":
         return nn.MSELoss(reduction='none')  # outputs loss for each batch sample
