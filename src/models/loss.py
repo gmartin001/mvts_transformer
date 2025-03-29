@@ -31,6 +31,7 @@ def l2_reg_loss(model):
 
     for name, param in model.named_parameters():
         if name == 'output_layer.weight':
+            # print(f"{name} -> {param.device}")
             return torch.sum(torch.square(param))
 
 

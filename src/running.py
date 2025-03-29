@@ -290,7 +290,7 @@ class UnsupervisedRunner(BaseRunner):
             # Cascade noise masks (batch_size, padded_length, feat_dim) and padding masks (batch_size, padded_length)
             target_masks = target_masks * padding_masks.unsqueeze(-1)
             loss = self.loss_module(predictions, targets, target_masks)  # (num_active,) individual loss (square error per element) for each active value in batch
-            batch_loss = torch.sum(loss)
+            batch_loss = torch.sum(loss).to(self.device)
             mean_loss = batch_loss / len(loss)  # mean loss (over active elements) used for optimization
 
             if self.l2_reg:
@@ -408,11 +408,15 @@ class SupervisedRunner(BaseRunner):
             predictions = self.model(X.to(self.device), padding_masks)
 
             loss = self.loss_module(predictions, targets)  # (batch_size,) loss for each sample in the batch
-            batch_loss = torch.sum(loss)
+            batch_loss = torch.sum(loss).to(self.device)
             mean_loss = batch_loss / len(loss)  # mean loss (over samples) used for optimization
 
             if self.l2_reg:
-                total_loss = mean_loss + self.l2_reg * l2_reg_loss(self.model)
+                l2_loss_reg = self.l2_reg * l2_reg_loss(self.model)
+                # total_loss = mean_loss + self.l2_reg * l2_reg_loss(self.model)
+                # print(f' l2_reg_loss device: {l2_loss_reg.device}')
+                # print(f' mean_loss device: {mean_loss.device}')
+                total_loss = mean_loss + l2_loss_reg
             else:
                 total_loss = mean_loss
 
