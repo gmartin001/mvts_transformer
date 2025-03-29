@@ -399,6 +399,7 @@ class SupervisedRunner(BaseRunner):
         epoch_loss = 0  # total loss of epoch
         total_samples = 0  # total samples in epoch
 
+        per_batch = {'target_masks': [], 'targets': [], 'predictions': [], 'metrics': [], 'IDs': []}
         for i, batch in enumerate(self.dataloader):
 
             X, targets, padding_masks, IDs = batch
@@ -437,9 +438,37 @@ class SupervisedRunner(BaseRunner):
                 total_samples += len(loss)
                 epoch_loss += batch_loss.item()  # add total loss of batch
 
+                per_batch['targets'].append(targets.cpu().numpy())
+                per_batch['predictions'].append(predictions.cpu().numpy())
+                per_batch['metrics'].append([loss.cpu().numpy()])
+                per_batch['IDs'].append(IDs)
+
         epoch_loss = epoch_loss / total_samples  # average loss per sample for whole epoch
         self.epoch_metrics['epoch'] = epoch_num
         self.epoch_metrics['loss'] = epoch_loss
+
+        if self.classification:
+            predictions = torch.from_numpy(np.concatenate(per_batch['predictions'], axis=0))
+            # print(f'predictions.shape: {predictions.shape}')
+            probs = torch.nn.functional.softmax(predictions, dim=1)  # (total_samples, num_classes) est. prob. for each class and sample
+            predictions = torch.argmax(probs, dim=1).cpu().numpy()  # (total_samples,) int class index for each sample
+            probs = probs.cpu().numpy()
+            targets = np.concatenate(per_batch['targets'], axis=0).flatten()
+            class_names = np.arange(probs.shape[1])  # TODO: temporary until I decide how to pass class names
+            metrics_dict = self.analyzer.analyze_classification(predictions, targets, class_names)
+
+            self.epoch_metrics['accuracy'] = metrics_dict['total_accuracy']  # same as average recall over all classes
+            self.epoch_metrics['precision'] = metrics_dict['prec_avg']  # average precision over all classes
+            self.epoch_metrics['PPV'] = metrics_dict['PPV']  # positive prediction over all classes
+            self.epoch_metrics['MISS_Rate'] = metrics_dict['MISS_Rate']  # MISS rate over all classes
+
+            if self.model.num_classes == 2:
+                false_pos_rate, true_pos_rate, _ = sklearn.metrics.roc_curve(targets, probs[:, 1])  # 1D scores needed
+                self.epoch_metrics['AUROC'] = sklearn.metrics.auc(false_pos_rate, true_pos_rate)
+
+                prec, rec, _ = sklearn.metrics.precision_recall_curve(targets, probs[:, 1])
+                self.epoch_metrics['AUPRC'] = sklearn.metrics.auc(rec, prec)
+
         return self.epoch_metrics
 
     def evaluate(self, epoch_num=None, keep_all=True):
