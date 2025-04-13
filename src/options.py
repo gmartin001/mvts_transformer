@@ -48,6 +48,8 @@ class Options(object):
         self.parser.add_argument('--seed',
                                  help='Seed used for splitting sets. None by default, set to an integer for reproducibility')
         # Dataset
+        self.parser.add_argument('--test', action='store_true',
+                                 help="Process multiple dataset files for model inference performance evaluation")
         self.parser.add_argument('--limit_size', type=float, default=None,
                                  help="Limit  dataset to specified smaller random sample, e.g. for rapid debugging purposes. "
                                       "If in [0,1], it will be interpreted as a proportion of the dataset, "

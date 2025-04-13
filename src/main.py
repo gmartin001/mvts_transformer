@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 
 logger.info("Loading packages ...")
 import os
+import glob
 import sys
 import time
 import pickle
@@ -65,7 +66,10 @@ def main(config):
     # Build data
     logger.info("Loading and preprocessing data ...")
     data_class = data_factory[config['data_class']]
-    my_data = data_class(config['data_dir'], pattern=config['pattern'], n_proc=config['n_proc'], limit_size=config['limit_size'], config=config)
+    if config['file_list']:
+        my_data = data_class(config['data_dir'], file_list=config['file_list'], pattern=config['pattern'], n_proc=config['n_proc'], limit_size=config['limit_size'], config=config)
+    else:
+        my_data = data_class(config['data_dir'], pattern=config['pattern'], n_proc=config['n_proc'], limit_size=config['limit_size'], config=config)
     feat_dim = my_data.feature_df.shape[1]  # dimensionality of data features
 
     # print(my_data.feature_df.head(11000))
@@ -87,7 +91,10 @@ def main(config):
     val_data = my_data
     val_indices = []
     if config['test_pattern']:  # used if test data come from different files / file patterns
-        test_data = data_class(config['data_dir'], pattern=config['test_pattern'], n_proc=-1, config=config)
+        if config['file_list']:
+            test_data = data_class(config['data_dir'], file_list=config['file_list'], pattern=config['test_pattern'], n_proc=-1, config=config)
+        else:
+            test_data = data_class(config['data_dir'], pattern=config['test_pattern'], n_proc=-1, config=config)
         test_indices = test_data.all_IDs
     if config['test_from']:  # load test IDs directly from file, if available, otherwise use `test_set_ratio`. Can work together with `test_pattern`
         test_indices = list(set([line.rstrip() for line in open(config['test_from']).readlines()]))
@@ -97,7 +104,10 @@ def main(config):
             pass  # in case indices are non-integers
         logger.info("Loaded {} test IDs from file: '{}'".format(len(test_indices), config['test_from']))
     if config['val_pattern']:  # used if val data come from different files / file patterns
-        val_data = data_class(config['data_dir'], pattern=config['val_pattern'], n_proc=-1, config=config)
+        if config['file_list']:
+            val_data = data_class(config['data_dir'], file_list=config['file_list'], pattern=config['val_pattern'], n_proc=-1, config=config)
+        else:
+            val_data = data_class(config['data_dir'], pattern=config['val_pattern'], n_proc=-1, config=config)
         val_indices = val_data.all_IDs
 
    
@@ -316,9 +326,40 @@ def main(config):
 
     return best_value
 
+def get_ts_files(directory):
+  """
+  Gets a list of file name paths for all files of type *.ts in all subdirectories in a directory.
+
+  Args:
+    directory: The directory to search.
+
+  Returns:
+    A list of file name paths.
+  """
+
+  ts_files = glob.glob(os.path.join(directory, "**", "*.ts"), recursive=True)
+  return ts_files
 
 if __name__ == '__main__':
 
     args = Options().parse()  # `argsparse` object
     config = setup(args)  # configuration dictionary
-    main(config)
+
+    if config['test']:
+        print(f'test mode enabled.')
+
+        # get the list of *.ts files for inference evaluation:
+        ts_files = get_ts_files(config['data_dir'])
+
+        print(f'n_ts_files: {len(ts_files)}')
+
+        config['data_dir'] = ''
+
+        for i, ts_file in enumerate(ts_files):
+            print(f'{i:03d} {ts_file}')
+            config['file_list'] = [ts_file]
+            print(f'config["file_list"]: {config["file_list"]}')
+            main(config)
+            # exit()
+    else:
+        main(config)
