@@ -74,6 +74,9 @@ def main(config):
     if config['task'] == 'classification':
         validation_method = 'StratifiedShuffleSplit'
         labels = my_data.labels_df.values.flatten()
+        print(f'labels.shape: {labels.shape} labels: {labels}')
+        print(f'my_data.class_names: {my_data.class_names}')
+        # exit()
     else:
         validation_method = 'ShuffleSplit'
         labels = None
@@ -181,6 +184,8 @@ def main(config):
     lr_step = 0  # current step index of `lr_step`
     lr = config['lr']  # current learning step
     # Load model and optimizer state
+    print(f'change_output: {config["change_output"]}')
+    # exit()
     if args.load_model:
         model, optimizer, start_epoch = utils.load_model(model, config['load_model'], optimizer, config['resume'],
                                                          config['change_output'],
