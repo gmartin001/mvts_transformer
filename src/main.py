@@ -45,31 +45,35 @@ def main(config):
 
     total_start_time = time.time()
 
-    print('config:')
-    print(config)
-    print('')
+    if not config['test']:
+        print('config:')
+        print(config)
+        print('')
 
     # Add file logging besides stdout
     file_handler = logging.FileHandler(os.path.join(config['output_dir'], 'output.log'))
     logger.addHandler(file_handler)
 
-    logger.info('Running:\n{}\n'.format(' '.join(sys.argv)))  # command used to run
+    if not config['test']:
+        logger.info('Running:\n{}\n'.format(' '.join(sys.argv)))  # command used to run
 
     if config['seed'] is not None:
         torch.manual_seed(config['seed'])
 
     device = torch.device(f'cuda:{config["gpu"]}' if (torch.cuda.is_available() and config['gpu'] != '-1') else 'cpu')
-    logger.info("Using device: {}".format(device))
+    if not config['test']:
+        logger.info("Using device: {}".format(device))
     if device == 'cuda':
         logger.info("Device index: {}".format(torch.cuda.current_device()))
 
     # Build data
-    logger.info("Loading and preprocessing data ...")
+    if not config['test']:
+        logger.info("Loading and preprocessing data ...")
     data_class = data_factory[config['data_class']]
     if config['file_list']:
-        my_data = data_class(config['data_dir'], file_list=config['file_list'], pattern=config['pattern'], n_proc=config['n_proc'], limit_size=config['limit_size'], config=config)
+        my_data = data_class(config['data_dir'], file_list=config['file_list'], pattern=config['pattern'], n_proc=config['n_proc'], limit_size=config['limit_size'], config=config, test=True)
     else:
-        my_data = data_class(config['data_dir'], pattern=config['pattern'], n_proc=config['n_proc'], limit_size=config['limit_size'], config=config)
+        my_data = data_class(config['data_dir'], pattern=config['pattern'], n_proc=config['n_proc'], limit_size=config['limit_size'], config=config, test=False)
     feat_dim = my_data.feature_df.shape[1]  # dimensionality of data features
 
     # print(my_data.feature_df.head(11000))
@@ -78,9 +82,9 @@ def main(config):
     if config['task'] == 'classification':
         validation_method = 'StratifiedShuffleSplit'
         labels = my_data.labels_df.values.flatten()
-        print(f'labels.shape: {labels.shape} labels: {labels}')
-        print(f'my_data.class_names: {my_data.class_names}')
-        # exit()
+        if not config['test']:
+            print(f'labels.shape: {labels.shape} labels: {labels}')
+            print(f'my_data.class_names: {my_data.class_names}')
     else:
         validation_method = 'ShuffleSplit'
         labels = None
@@ -92,7 +96,7 @@ def main(config):
     val_indices = []
     if config['test_pattern']:  # used if test data come from different files / file patterns
         if config['file_list']:
-            test_data = data_class(config['data_dir'], file_list=config['file_list'], pattern=config['test_pattern'], n_proc=-1, config=config)
+            test_data = data_class(config['data_dir'], file_list=config['file_list'], pattern=config['test_pattern'], n_proc=-1, config=config, test=True)
         else:
             test_data = data_class(config['data_dir'], pattern=config['test_pattern'], n_proc=-1, config=config)
         test_indices = test_data.all_IDs
@@ -105,7 +109,7 @@ def main(config):
         logger.info("Loaded {} test IDs from file: '{}'".format(len(test_indices), config['test_from']))
     if config['val_pattern']:  # used if val data come from different files / file patterns
         if config['file_list']:
-            val_data = data_class(config['data_dir'], file_list=config['file_list'], pattern=config['val_pattern'], n_proc=-1, config=config)
+            val_data = data_class(config['data_dir'], file_list=config['file_list'], pattern=config['val_pattern'], n_proc=-1, config=config, test=True)
         else:
             val_data = data_class(config['data_dir'], pattern=config['val_pattern'], n_proc=-1, config=config)
         val_indices = val_data.all_IDs
@@ -129,9 +133,10 @@ def main(config):
         if test_indices is None:
             test_indices = []
 
-    logger.info("{} samples may be used for training".format(len(train_indices)))
-    logger.info("{} samples will be used for validation".format(len(val_indices)))
-    logger.info("{} samples will be used for testing".format(len(test_indices)))
+    if not config['test']:
+        logger.info("{} samples may be used for training".format(len(train_indices)))
+        logger.info("{} samples will be used for validation".format(len(val_indices)))
+        logger.info("{} samples will be used for testing".format(len(test_indices)))
 
     with open(os.path.join(config['output_dir'], 'data_indices.json'), 'w') as f:
         try:
@@ -164,7 +169,8 @@ def main(config):
             test_data.feature_df.loc[test_indices] = normalizer.normalize(test_data.feature_df.loc[test_indices])
 
     # Create model
-    logger.info("Creating model ...")
+    if not config['test']:
+        logger.info("Creating model ...")
     model = model_factory(config, my_data)
 
     if config['freeze']:
@@ -174,9 +180,10 @@ def main(config):
             else:
                 param.requires_grad = False
 
-    logger.info("Model:\n{}".format(model))
-    logger.info("Total number of parameters: {}".format(utils.count_parameters(model)))
-    logger.info("Trainable parameters: {}".format(utils.count_parameters(model, trainable=True)))
+    if not config['test']:
+        logger.info("Model:\n{}".format(model))
+        logger.info("Total number of parameters: {}".format(utils.count_parameters(model)))
+        logger.info("Trainable parameters: {}".format(utils.count_parameters(model, trainable=True)))
 
     # Initialize optimizer
 
@@ -194,14 +201,15 @@ def main(config):
     lr_step = 0  # current step index of `lr_step`
     lr = config['lr']  # current learning step
     # Load model and optimizer state
-    print(f'change_output: {config["change_output"]}')
+    #  print(f'change_output: {config["change_output"]}')
     # exit()
     if args.load_model:
         model, optimizer, start_epoch = utils.load_model(model, config['load_model'], optimizer, config['resume'],
                                                          config['change_output'],
                                                          config['lr'],
                                                          config['lr_step'],
-                                                         config['lr_factor'])
+                                                         config['lr_factor'],
+                                                         test=config['test'])
     model.to(device)
 
     loss_module = get_loss_module(config)
@@ -217,14 +225,20 @@ def main(config):
                                  pin_memory=True,
                                  collate_fn=lambda x: collate_fn(x, max_len=model.max_len))
         test_evaluator = runner_class(model, test_loader, device, loss_module,
-                                      print_interval=config['print_interval'], console=config['console'])
-        aggr_metrics_test, per_batch_test = test_evaluator.evaluate(keep_all=True)
-        print_str = '\nTest Summary: '
-        for k, v in aggr_metrics_test.items():
-            # print_str += '{}: {:8f} | '.format(k, v)
-            print_str += f'\n\t{k}: {v} | '
-        logger.info(print_str)
-        return
+                                      print_interval=config['print_interval'], console=config['console'], test=config['test'])
+        if config['test']:
+            conf_mat_arr = test_evaluator.evaluate(keep_all=True)
+            # print('conf_mat_arr:')
+            # print(conf_mat_arr)
+            return conf_mat_arr
+        else:
+            aggr_metrics_test, per_batch_test = test_evaluator.evaluate(keep_all=True)
+            print_str = '\nTest Summary: '
+            for k, v in aggr_metrics_test.items():
+                # print_str += '{}: {:8f} | '.format(k, v)
+                print_str += f'\n\t{k}: {v} | '
+            logger.info(print_str)
+            return
 
     # Initialize data generators
     dataset_class, collate_fn, runner_class = pipeline_factory(config)
@@ -358,8 +372,9 @@ if __name__ == '__main__':
         for i, ts_file in enumerate(ts_files):
             print(f'{i:03d} {ts_file}')
             config['file_list'] = [ts_file]
-            print(f'config["file_list"]: {config["file_list"]}')
-            main(config)
-            # exit()
+            # print(f'config["file_list"]: {config["file_list"]}')
+            result = main(config)
+            print('result:')
+            print(result)
     else:
         main(config)

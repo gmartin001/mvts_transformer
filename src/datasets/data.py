@@ -109,7 +109,7 @@ class WeldData(BaseData):
             (Moreover, script argument overrides this attribute)
     """
 
-    def __init__(self, root_dir, file_list=None, pattern=None, n_proc=1, limit_size=None, config=None):
+    def __init__(self, root_dir, file_list=None, pattern=None, n_proc=1, limit_size=None, config=None, test=False):
 
         self.set_num_processes(n_proc=n_proc)
 
@@ -222,11 +222,13 @@ class TSRegressionArchive(BaseData):
             (Moreover, script argument overrides this attribute)
     """
 
-    def __init__(self, root_dir, file_list=None, pattern=None, n_proc=1, limit_size=None, config=None):
+    def __init__(self, root_dir, file_list=None, pattern=None, n_proc=1, limit_size=None, config=None, test=False):
 
         #self.set_num_processes(n_proc=n_proc)
 
         self.config = config
+        self.test = test
+        # print(f'*********test: {self.test}')
 
         self.all_df, self.labels_df = self.load_all(root_dir, file_list=file_list, pattern=pattern)
         self.all_IDs = self.all_df.index.unique()  # all sample IDs (integer indices 0 ... num_samples-1)
@@ -318,7 +320,8 @@ class TSRegressionArchive(BaseData):
         vert_diffs = np.abs(lengths - np.expand_dims(lengths[0, :], 0))
         if np.sum(vert_diffs) > 0:  # if any column (dimension) has varying length across samples
             self.max_seq_len = int(np.max(lengths[:, 0]))
-            logger.warning("Not all samples have same length: maximum length set to {}".format(self.max_seq_len))
+            if not self.test:
+                logger.warning("Not all samples have same length: maximum length set to {}".format(self.max_seq_len))
         else:
             self.max_seq_len = lengths[0, 0]
 
@@ -348,7 +351,7 @@ class PMUData(BaseData):
             defined.
     """
 
-    def __init__(self, root_dir, file_list=None, pattern=None, n_proc=1, limit_size=None, config=None):
+    def __init__(self, root_dir, file_list=None, pattern=None, n_proc=1, limit_size=None, config=None, test=False):
 
         self.set_num_processes(n_proc=n_proc)
 

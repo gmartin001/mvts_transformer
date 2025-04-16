@@ -205,11 +205,12 @@ def print_confusion_matrix(ConfMat, label_strings=None, title='Confusion matrix'
 
 class Analyzer(object):
 
-    def __init__(self, maxcharlength=35, plot=False, print_conf_mat=False, output_filepath=None):
+    def __init__(self, maxcharlength=35, plot=False, print_conf_mat=False, output_filepath=None, test=False):
 
         self.maxcharlength = maxcharlength
         self.plot = plot
         self.print_conf_mat = print_conf_mat
+        self.test=test
 
         # create logger
         self.logID = str(
@@ -374,13 +375,14 @@ class Analyzer(object):
         hist_precision, binedges = np.histogram(precision, binedges)
         hist_recall, binedges = np.histogram(recall, binedges)
 
-        print("\n\nDistribution of classes with respect to PRECISION: ")
-        for b in range(len(binedges) - 1):
-            print("[{:.1f}, {:.1f}): {}".format(binedges[b], binedges[b + 1], hist_precision[b]))
+        if not self.test:
+            print("\n\nDistribution of classes with respect to PRECISION: ")
+            for b in range(len(binedges) - 1):
+                print("[{:.1f}, {:.1f}): {}".format(binedges[b], binedges[b + 1], hist_precision[b]))
 
-        print("\n\nDistribution of classes with respect to RECALL: ")
-        for b in range(len(binedges) - 1):
-            print("[{:.1f}, {:.1f}): {}".format(binedges[b], binedges[b + 1], hist_recall[b]))
+            print("\n\nDistribution of classes with respect to RECALL: ")
+            for b in range(len(binedges) - 1):
+                print("[{:.1f}, {:.1f}): {}".format(binedges[b], binedges[b + 1], hist_recall[b]))
 
         if self.plot:
             plt.figure()
@@ -406,7 +408,7 @@ class Analyzer(object):
 
             plt.show(block=False)
 
-    def analyze_classification(self, y_pred, y_true, class_names, excluded_classes=None):
+    def analyze_classification(self, y_pred, y_true, class_names, excluded_classes=None, ):
         """
         For an array of label predictions and the respective true labels, shows confusion matrix, accuracy, recall, precision etc:
         Input:
@@ -429,32 +431,40 @@ class Analyzer(object):
         # Confusion matrix
         ConfMatrix = metrics.confusion_matrix(y_true, y_pred)
 
-        FN = ConfMatrix[0,1]
-        FP = ConfMatrix[1,0]
+        TN = ConfMatrix[0,0]
+        FP = ConfMatrix[0,1]
+        FN = ConfMatrix[1,0]
         TP = ConfMatrix[1,1]
 
-        self.PPV = TP / (FN + TP)
-        self.MISS = FP / (FP + TP)
+        if self.test:
+            self.PPV = 0
+            self.MISS = 0
+        else:
+            self.PPV = TP / (FN + TP)
+            self.MISS = FP / (FP + TP)
 
-        if self.print_conf_mat:
-            print_confusion_matrix(ConfMatrix, label_strings=self.existing_class_names, title='Confusion matrix')
-            print('\n')
+        if not self.test:
+            if self.print_conf_mat:
+                print_confusion_matrix(ConfMatrix, label_strings=self.existing_class_names, title='Confusion matrix')
+                print('\n')
 
-            print(f'PPV  = {self.PPV:0.2f}')
-            print(f'MISS = {self.MISS:0.2f}')
-            print('\n')
+                print(f'PPV  = {self.PPV:0.2f}')
+                print(f'MISS = {self.MISS:0.2f}')
+                print('\n')
 
         if self.plot:
             plt.figure()
             plot_confusion_matrix(ConfMatrix, self.existing_class_names)
 
-        # Normalize the confusion matrix by row (i.e by the number of samples in each class)
-        self.ConfMatrix_normalized_row = ConfMatrix.astype('float') / ConfMatrix.sum(axis=1)[:, np.newaxis]
+        if not self.test:
+            # Normalize the confusion matrix by row (i.e by the number of samples in each class)
+            self.ConfMatrix_normalized_row = ConfMatrix.astype('float') / ConfMatrix.sum(axis=1)[:, np.newaxis]
 
-        if self.print_conf_mat:
-            print_confusion_matrix(self.ConfMatrix_normalized_row, label_strings=self.existing_class_names,
-                                   title='Confusion matrix normalized by row')
-            print('\n')
+            if self.print_conf_mat:
+                print_confusion_matrix(self.ConfMatrix_normalized_row, label_strings=self.existing_class_names,
+                                    title='Confusion matrix normalized by row')
+                print('\n')
+
         if self.plot:
             plt.figure()
             plot_confusion_matrix(self.ConfMatrix_normalized_row, label_strings=self.existing_class_names,
@@ -464,14 +474,18 @@ class Analyzer(object):
 
         # Analyze results
         self.total_accuracy = np.trace(ConfMatrix) / len(y_true)
-        print('Overall accuracy: {:.3f}\n'.format(self.total_accuracy))
+        if not self.test:
+            print('Overall accuracy: {:.3f}\n'.format(self.total_accuracy))
 
-        # returns metrics for each class, in the same order as existing_class_names
-        self.precision, self.recall, self.f1, self.support = metrics.precision_recall_fscore_support(y_true, y_pred,
-                                                                                                     labels=self.existing_class_ind)
-
+        if self.test:
+            self.precision, self.recall, self.f1, self.support = 0, 0, 0 ,0
+        else:
+            # returns metrics for each class, in the same order as existing_class_names
+            self.precision, self.recall, self.f1, self.support = metrics.precision_recall_fscore_support(y_true, y_pred,
+                                                                                                        labels=self.existing_class_ind)
         # Print report
-        print(self.generate_classification_report())
+        if not self.test:
+            print(self.generate_classification_report())
 
         # Calculate average precision and recall
         self.prec_avg, self.rec_avg = self.get_avg_prec_recall(ConfMatrix, self.existing_class_names, excluded_classes)
@@ -484,7 +498,10 @@ class Analyzer(object):
                     self.rec_avg, ', '.join(excluded_classes)))
 
         # Make a histogram with the distribution of classes with respect to precision and recall
-        self.prec_rec_histogram(self.precision, self.recall)
+        if not self.test:
+            self.prec_rec_histogram(self.precision, self.recall)
 
-        return {"total_accuracy": self.total_accuracy, "precision": self.precision, "recall": self.recall,
-                "f1": self.f1, "support": self.support, "prec_avg": self.prec_avg, "rec_avg": self.rec_avg, "PPV": self.PPV, "MISS_Rate": self.MISS}
+            return {"total_accuracy": self.total_accuracy, "precision": self.precision, "recall": self.recall,
+                    "f1": self.f1, "support": self.support, "prec_avg": self.prec_avg, "rec_avg": self.rec_avg, "PPV": self.PPV, "MISS_Rate": self.MISS}
+        else:
+            return np.asarray([[TN, FP], [FN, TP]], dtype=int)

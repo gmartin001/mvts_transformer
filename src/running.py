@@ -92,7 +92,8 @@ def setup(args):
     with open(os.path.join(output_dir, 'configuration.json'), 'w') as fp:
         json.dump(config, fp, indent=4, sort_keys=True)
 
-    logger.info("Stored configuration file in '{}'".format(output_dir))
+    if not args.test:
+        logger.info("Stored configuration file in '{}'".format(output_dir))
 
     return config
 
@@ -236,7 +237,7 @@ def check_progress(epoch):
 
 class BaseRunner(object):
 
-    def __init__(self, model, dataloader, device, loss_module, optimizer=None, l2_reg=None, print_interval=10, console=True):
+    def __init__(self, model, dataloader, device, loss_module, optimizer=None, l2_reg=None, print_interval=10, console=True, test=False):
 
         self.model = model
         self.dataloader = dataloader
@@ -246,6 +247,9 @@ class BaseRunner(object):
         self.l2_reg = l2_reg
         self.print_interval = print_interval
         self.printer = utils.Printer(console=console)
+        self.test=test
+
+        # print(f'***TEST***: {self.test}')
 
         self.epoch_metrics = OrderedDict()
 
@@ -385,10 +389,10 @@ class SupervisedRunner(BaseRunner):
 
         if isinstance(args[3], torch.nn.CrossEntropyLoss):
             self.classification = True  # True if classification, False if regression
-            self.analyzer = analysis.Analyzer(print_conf_mat=True)
+            self.analyzer = analysis.Analyzer(print_conf_mat=True, test=self.test)
         elif isinstance(args[3], torch.nn.Module):
             self.classification = True  # True if classification, False if regression
-            self.analyzer = analysis.Analyzer(print_conf_mat=True)
+            self.analyzer = analysis.Analyzer(print_conf_mat=True, test=self.test)
         else:
             self.classification = False
 
@@ -498,9 +502,10 @@ class SupervisedRunner(BaseRunner):
                 per_batch['IDs'].append(IDs)
 
             metrics = {"loss": mean_loss}
-            if i % self.print_interval == 0:
-                ending = "" if epoch_num is None else 'Epoch {} '.format(epoch_num)
-                self.print_callback(i, metrics, prefix='Evaluating ' + ending)
+            if not self.test:
+                if i % self.print_interval == 0:
+                    ending = "" if epoch_num is None else 'Epoch {} '.format(epoch_num)
+                    self.print_callback(i, metrics, prefix='Evaluating ' + ending)
 
             total_samples += len(loss)
             epoch_loss += batch_loss  # add total loss of batch
@@ -517,21 +522,27 @@ class SupervisedRunner(BaseRunner):
             probs = probs.cpu().numpy()
             targets = np.concatenate(per_batch['targets'], axis=0).flatten()
             class_names = np.arange(probs.shape[1])  # TODO: temporary until I decide how to pass class names
-            metrics_dict = self.analyzer.analyze_classification(predictions, targets, class_names)
+            if self.test:
+                conf_mat_np = self.analyzer.analyze_classification(predictions, targets, class_names)
+                # print('conf_mat_np:')
+                # print(conf_mat_np)
+                return conf_mat_np
+            else:
+                metrics_dict = self.analyzer.analyze_classification(predictions, targets, class_names)
 
-            self.epoch_metrics['accuracy'] = metrics_dict['total_accuracy']  # same as average recall over all classes
-            self.epoch_metrics['precision'] = metrics_dict['prec_avg']  # average precision over all classes
-            self.epoch_metrics['PPV'] = metrics_dict['PPV']  # positive prediction over all classes
-            self.epoch_metrics['MISS_Rate'] = metrics_dict['MISS_Rate']  # MISS rate over all classes
+                self.epoch_metrics['accuracy'] = metrics_dict['total_accuracy']  # same as average recall over all classes
+                self.epoch_metrics['precision'] = metrics_dict['prec_avg']  # average precision over all classes
+                self.epoch_metrics['PPV'] = metrics_dict['PPV']  # positive prediction over all classes
+                self.epoch_metrics['MISS_Rate'] = metrics_dict['MISS_Rate']  # MISS rate over all classes
 
-            if self.model.num_classes == 2:
-                false_pos_rate, true_pos_rate, _ = sklearn.metrics.roc_curve(targets, probs[:, 1])  # 1D scores needed
-                self.epoch_metrics['AUROC'] = sklearn.metrics.auc(false_pos_rate, true_pos_rate)
+                if self.model.num_classes == 2:
+                    false_pos_rate, true_pos_rate, _ = sklearn.metrics.roc_curve(targets, probs[:, 1])  # 1D scores needed
+                    self.epoch_metrics['AUROC'] = sklearn.metrics.auc(false_pos_rate, true_pos_rate)
 
-                prec, rec, _ = sklearn.metrics.precision_recall_curve(targets, probs[:, 1])
-                self.epoch_metrics['AUPRC'] = sklearn.metrics.auc(rec, prec)
+                    prec, rec, _ = sklearn.metrics.precision_recall_curve(targets, probs[:, 1])
+                    self.epoch_metrics['AUPRC'] = sklearn.metrics.auc(rec, prec)
 
-        if keep_all:
-            return self.epoch_metrics, per_batch
-        else:
-            return self.epoch_metrics
+                if keep_all:
+                    return self.epoch_metrics, per_batch
+                else:
+                    return self.epoch_metrics
