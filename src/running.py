@@ -526,7 +526,10 @@ class SupervisedRunner(BaseRunner):
                 conf_mat_np = self.analyzer.analyze_classification(predictions, targets, class_names)
                 # print('conf_mat_np:')
                 # print(conf_mat_np)
-                return conf_mat_np
+                # print(f'targets:     {targets}')
+                # print(f'predictions: {predictions}')
+                # print(f'class_names: {class_names}')
+                return targets, predictions, conf_mat_np
             else:
                 metrics_dict = self.analyzer.analyze_classification(predictions, targets, class_names)
 

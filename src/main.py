@@ -37,6 +37,7 @@ from models.ts_transformer import model_factory
 from models.loss import get_loss_module
 from optimizers import get_optimizer
 
+np.set_printoptions(linewidth=np.inf)
 
 def main(config):
 
@@ -227,10 +228,10 @@ def main(config):
         test_evaluator = runner_class(model, test_loader, device, loss_module,
                                       print_interval=config['print_interval'], console=config['console'], test=config['test'])
         if config['test']:
-            conf_mat_arr = test_evaluator.evaluate(keep_all=True)
+            targets, predictions, conf_mat_arr = test_evaluator.evaluate(keep_all=True)
             # print('conf_mat_arr:')
             # print(conf_mat_arr)
-            return conf_mat_arr
+            return targets, predictions, conf_mat_arr
         else:
             aggr_metrics_test, per_batch_test = test_evaluator.evaluate(keep_all=True)
             print_str = '\nTest Summary: '
@@ -370,11 +371,13 @@ if __name__ == '__main__':
         config['data_dir'] = ''
 
         for i, ts_file in enumerate(ts_files):
-            print(f'{i:03d} {ts_file}')
+            print(f'\n{i:03d} {ts_file}')
             config['file_list'] = [ts_file]
             # print(f'config["file_list"]: {config["file_list"]}')
-            result = main(config)
-            print('result:')
-            print(result)
+            targets, predictions, conf_mat = main(config)
+            print(f'targets:     {targets}')
+            print(f'predictions: {predictions}')
+            print('conf_mat:')
+            print(conf_mat)
     else:
         main(config)
