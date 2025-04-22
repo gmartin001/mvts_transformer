@@ -353,7 +353,7 @@ def get_ts_files(directory):
   """
 
   ts_files = glob.glob(os.path.join(directory, "**", "*.ts"), recursive=True)
-  return ts_files
+  return sorted(ts_files)
 
 if __name__ == '__main__':
 
@@ -370,6 +370,8 @@ if __name__ == '__main__':
 
         config['data_dir'] = ''
 
+        pred_l = []
+
         for i, ts_file in enumerate(ts_files):
             print(f'\n{i:03d} {ts_file}')
             config['file_list'] = [ts_file]
@@ -379,5 +381,21 @@ if __name__ == '__main__':
             print(f'predictions: {predictions}')
             print('conf_mat:')
             print(conf_mat)
+            pred_d = {}
+            pred_d['ts_file'] = ts_file
+            pred_d['targets'] = targets.tolist()
+            pred_d['predictions'] = predictions.tolist()
+            pred_d['conf_mat'] = conf_mat.tolist()
+            pred_l.append(pred_d)
+
+        inf_results_d = {}
+        inf_results_d['results'] = pred_l
+
+        with open(args.inference_path_out, 'w') as f:
+            json.dump(inf_results_d, f, indent = 4)
+
+        print(f'\nWrote inference results to {args.inference_path_out}')
+        print('done\n')
+
     else:
         main(config)
