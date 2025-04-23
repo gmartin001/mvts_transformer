@@ -20,7 +20,7 @@ class Options(object):
         self.parser.add_argument('--data_dir', default='./data',
                                  help='Data directory')
         self.parser.add_argument('--inference_path_out', default='inference_results.json',
-                            help='File path to save inference results during "test"')
+                                 help='File path to save inference results during test')
         self.parser.add_argument('--load_model',
                                  help='Path to pre-trained model.')
         self.parser.add_argument('--resume', action='store_true',
