@@ -266,15 +266,21 @@ class TSRegressionArchive(BaseData):
         if len(data_paths) == 0:
             raise Exception('No files found using: {}'.format(os.path.join(root_dir, '*')))
 
+        print(f'data_paths: {data_paths}')
+
         if pattern is None:
             # by default evaluate on
             selected_paths = data_paths
         else:
             selected_paths = list(filter(lambda x: re.search(pattern, x), data_paths))
 
+        print(f'pattern: {pattern} selected_paths: {selected_paths}')
+
         input_paths = [p for p in selected_paths if os.path.isfile(p) and p.endswith('.ts')]
         if len(input_paths) == 0:
             raise Exception("No .ts files found using pattern: '{}'".format(pattern))
+
+        print(f'input_paths: {input_paths}')
 
         all_df, labels_df = self.load_single(input_paths[0])  # a single file contains dataset
 

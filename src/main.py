@@ -71,7 +71,7 @@ def main(config):
     if not config['test']:
         logger.info("Loading and preprocessing data ...")
     data_class = data_factory[config['data_class']]
-    if config['file_list']:
+    if 'file_list' in config:
         my_data = data_class(config['data_dir'], file_list=config['file_list'], pattern=config['pattern'], n_proc=config['n_proc'], limit_size=config['limit_size'], config=config, test=True)
     else:
         my_data = data_class(config['data_dir'], pattern=config['pattern'], n_proc=config['n_proc'], limit_size=config['limit_size'], config=config, test=False)
@@ -96,7 +96,7 @@ def main(config):
     val_data = my_data
     val_indices = []
     if config['test_pattern']:  # used if test data come from different files / file patterns
-        if config['file_list']:
+        if 'file_list' in config:
             test_data = data_class(config['data_dir'], file_list=config['file_list'], pattern=config['test_pattern'], n_proc=-1, config=config, test=True)
         else:
             test_data = data_class(config['data_dir'], pattern=config['test_pattern'], n_proc=-1, config=config)
@@ -109,7 +109,7 @@ def main(config):
             pass  # in case indices are non-integers
         logger.info("Loaded {} test IDs from file: '{}'".format(len(test_indices), config['test_from']))
     if config['val_pattern']:  # used if val data come from different files / file patterns
-        if config['file_list']:
+        if 'file_list' in config:
             val_data = data_class(config['data_dir'], file_list=config['file_list'], pattern=config['val_pattern'], n_proc=-1, config=config, test=True)
         else:
             val_data = data_class(config['data_dir'], pattern=config['val_pattern'], n_proc=-1, config=config)
@@ -138,6 +138,8 @@ def main(config):
         logger.info("{} samples may be used for training".format(len(train_indices)))
         logger.info("{} samples will be used for validation".format(len(val_indices)))
         logger.info("{} samples will be used for testing".format(len(test_indices)))
+
+        # exit()
 
     with open(os.path.join(config['output_dir'], 'data_indices.json'), 'w') as f:
         try:
