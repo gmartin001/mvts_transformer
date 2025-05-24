@@ -1,0 +1,505 @@
+EP Admin:
+User Full Name: Greg Martin (EP)
+User ID: kah1608-ep
+Domain: AERO
+Password: 6208Gjm4@2025#
+          6208Gjm4@2024#
+
+ssh kah1608-ep@volta1.aero.local
+ssh kah1608-ep@100.64.1.1
+password: 6208Gjm4@2025#
+
+ssh kah1608-ep@volta2.aero.local
+password: 6208Gjm4@2025#
+
+Google API Studio Key:
+AIzaSyA6xjgP1FLm9da6BWlWN5HaenZ6dhiSHeI
+
+conda activate mvtst
+
+(mvtst) kah1608-ep@volta2:~/mvts_transformer$ nvidia-smi --query-gpu=power.management --format=csv
+power.management
+Enabled
+Enabled
+Enabled
+Enabled
+
+(mvtst) kah1608-ep@volta2:~/mvts_transformer$ nvidia-smi -pm ENABLED
+Persistence mode is already Enabled for GPU 00000000:07:00.0.
+Persistence mode is already Enabled for GPU 00000000:08:00.0.
+Persistence mode is already Enabled for GPU 00000000:0E:00.0.
+Persistence mode is already Enabled for GPU 00000000:0F:00.0.
+All done.
+
+Using nvidia-smi:
+Querying the current power limit: Use sudo nvidia-smi -q -d POWER. 
+Setting the power limit: Use sudo nvidia-smi -i <GPU_ID> -pl <power_limit_in_watts>. For example, to set the power limit of GPU 0 to 700W: sudo nvidia-smi -i 0 -pl 700. 
+sudo nvidia-smi -i 2 -pl 42
+
+(mvtst) kah1608-ep@volta2:~/mvts_transformer$ sudo nvidia-smi -i 2 -pl 150
+Power limit for GPU 00000000:0E:00.0 was set to 150.00 W from 300.00 W.
+All done.
+
+Disable a GPU:
+nvidia-smi -i PCI_BUS_ID -pm 0
+nvidia-smi drain -p PCI_BUS_ID -m 1
+
+https://forums.developer.nvidia.com/t/how-to-turn-off-specific-gpu/107574
+I found a way to do it through nvidia-smi. I just didn’t know what drain mode meant.
+
+sudo nvidia-smi -i 0000:xx:00.0 -pm 0
+
+# changing gpu to draining mode (power idling)
+sudo nvidia-smi drain -p 0000:xx:00.0 -m 1
+
+#enable again persistance mode.
+sudo nvidia-smi -pm 1
+This hides the selected gpu from other applications, and only uses the gpus that are no in drain mode.
+
+GPU 2 on volta2:
+sudo nvidia-smi -i 0000:0E:00.0 -pm 0
+sudo nvidia-smi drain -p 0000:0E:00.0 -m 1
+sudo nvidia-smi -pm 1
+
+(base) kah1608-ep@volta2:~$ sudo nvidia-smi -i 0000:0E:00.0 -pm 0
+[sudo] password for kah1608-ep: 
+Disabled persistence mode for GPU 00000000:0E:00.0.
+All done.
+(base) kah1608-ep@volta2:~$ 
+(base) kah1608-ep@volta2:~$ 
+(base) kah1608-ep@volta2:~$ sudo nvidia-smi drain -p 0000:0E:00.0 -m 1
+Successfully set GPU 00000000:0E:00.0 drain state to: draining.
+(base) kah1608-ep@volta2:~$ 
+(base) kah1608-ep@volta2:~$ 
+(base) kah1608-ep@volta2:~$ 
+(base) kah1608-ep@volta2:~$ sudo nvidia-smi -pm 1
+Persistence mode is already Enabled for GPU 00000000:07:00.0.
+Persistence mode is already Enabled for GPU 00000000:08:00.0.
+Persistence mode is already Enabled for GPU 00000000:0F:00.0.
+All done.
+(base) kah1608-ep@volta2:~$ 
+
+# volta1 fix: 4-1-2025
+sudo nvidia-smi -i 0000:0F:00.0 -pm 0
+sudo nvidia-smi drain -p 0000:0F:00.0 -m 1
+sudo nvidia-smi -pm 1
+
+kah1608-ep@volta1:~$ sudo nvidia-smi -i 0000:0F:00.0 -pm 0
+[sudo] password for kah1608-ep: 
+Disabled persistence mode for GPU 00000000:0F:00.0.
+All done.
+kah1608-ep@volta1:~$ sudo nvidia-smi drain -p 0000:0F:00.0 -m 1
+Successfully set GPU 00000000:0F:00.0 drain state to: draining.
+kah1608-ep@volta1:~$ sudo nvidia-smi -pm 1
+Persistence mode is already Enabled for GPU 00000000:07:00.0.
+Persistence mode is already Enabled for GPU 00000000:08:00.0.
+Persistence mode is already Enabled for GPU 00000000:0E:00.0.
+All done.
+kah1608-ep@volta1:~$ 
+
+
+
+ (mvtst) kah1608-ep@volta2:~/mvts_transformer$ sudo nvidia-smi drain -p 0000:07:00.0 -m 1
+[sudo] password for kah1608-ep: 6208Gjm4@2025#
+Successfully set GPU 00000000:07:00.0 drain state to: draining.
+(mvtst) kah1608-ep@volta2:~/mvts_transformer$ sudo nvidia-smi drain -p 0000:07:00.0 -m 0
+Successfully set GPU 00000000:07:00.0 drain state to: not draining.
+(mvtst) kah1608-ep@volta2:~/mvts_tran
+
+cat ~/.ssh/id_rsa.pub | ssh kah1608-ep@volta1.aero.local "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+cat ~/.ssh/id_rsa.pub | ssh kah1608-ep@volta2.aero.local "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+
+rsync -av mvts_transformer kah1608-ep@volta2.aero.local:/home/kah1608-ep
+rsync -av mvts_transformer/classification/Multivariate_ts/RPCS kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/classification/Multivariate_ts/RPCS
+
+rsync Miniconda3-latest-Linux-x86_64.sh kah1608-ep@volta2.aero.local:/home/kah1608-ep/.
+
+scp Miniconda3-latest-Linux-x86_64.sh kah1608-ep@volta2.aero.local:/home/kah1608-ep/.
+scp Anaconda3-2024.10-1-Linux-x86_64.sh kah1608-ep@volta2.aero.local:/home/kah1608-ep/.
+
+scp mvtest_volta.yml kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/.
+
+scp *.ts kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/Classification/Multivariate_ts/RPCS/RPCS_2
+
+scp loss.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/models/loss.py
+
+scp  kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_32_epoch_gpu.txt  mvtst_log_32_epoch_gpu.txt
+
+scp -r  kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/experiments/RPCS_2_fromScratch_2025-02-25_13-01-09_wxe .
+
+scp -r  RPCS_Clust_0_day kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/classification/Multivariate_ts/RPCS
+scp -r  RPCS_Clust_30_day kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/classification/Multivariate_ts/RPCS
+scp -r  RPCS_Group_Clust_0_day kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/classification/Multivariate_ts/RPCS
+scp -r  RPCS_Group_Clust_30_day kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/classification/Multivariate_ts/RPCS
+
+# 3-8-25: collect training results from yesterdays experiments
+scp -r kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/experiments/RPCS_gc_30_fromScratch_2025-03-08_10-44-16_1rE .
+scp -r kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/experiments/RPCS_gc_0_fromScratch_2025-03-08_10-42-07_pzX .
+scp -r kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/experiments/RPCS_c_30_fromScratch_2025-03-08_10-39-41_lNi .
+scp -r kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/experiments/RPCS_c_0_fromScratch_2025-03-08_10-01-24_jHW .
+
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/Classification_records_c_0.xls .
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/Classification_records_c_30.xls .
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/Classification_records_gc_0.xls .
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/Classification_records_gc_30.xls .
+
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_32_epoch_gpu_0_c_0.txt .
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_32_epoch_gpu_1_c_30.txt .
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_32_epoch_gpu_2_gc_0.txt .
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_32_epoch_gpu_3_gc_30.txt .
+
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_1_epoch_gpu_0_c_0.txt .
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_1_epoch_gpu_1_c_30.txt .
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_1_epoch_gpu_2_gc_0.txt .
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_1_epoch_gpu_3_gc_30.txt .
+
+# implement multiple GPU processing:
+scp main.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/main.py
+
+# debug:
+scp src/datasets/dataset.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/datasets/dataset.py
+
+watch -n 1 nvidia-smi
+conda env create -f mvtest_volta.yml
+
+greg.martin@gmartin-kbr-mac mvts_transformer % ping volta1.aero.local
+PING volta1.aero.local (100.64.1.1): 56 data bytes
+
+ping 100.64.1.1
+ping ada3.aero.local
+ping ada4.aero.local
+
+ssh kah1608-ep@10.70.74.33
+
+ping bwi03appsd00052
+ssh kah1608-ep@bwi03appsd00052.aero.local
+ssh kah1608-ep@bwi03appsd00052.aero.local
+
+ssh kah1608-ep@bwi03appsd00052.aero.local
+
+ssh kah1608-ep@omega1.aero.local
+
+ssh kah1608-ep@bwi03appsd00052.aero.local
+
+From Matthew:
+I just created a local user for you to try on bwi03appsd00052:
+ 
+username: greg.martin.local
+password: changeme2025!
+new password: 6208Gjm4@2025#
+ 
+If it works please change the password and/or set up an ssh key for login
+
+ssh greg.martin.local@bwi03appsd00052.aero.local
+password: 6208Gjm4@2025#
+
+sudo nvidia-smi drain -p 0000:07:00.0 -m 1
+Successfully set GPU 00000000:07:00.0 drain state to: draining.
+
+sudo nvidia-smi drain -p 0000:07:00.0 -m 0
+Successfully set GPU 00000000:07:00.0 drain state to: not draining.
+ssh-copy-id username@remote_host
+ssh-copy-id greg.martin.local@bwi03appsd00052.aero.local
+
+greg.martin
+6208Gjm4@2024#
+
+On Volta1:
+(base) kah1608-ep@volta2:~$ git clone https://bwi-tfs.wyle.com/IS-09/Hawkeye%20AI_ML/_git/RPCS%20Predictive%20Model
+Cloning into 'RPCS%20Predictive%20Model'...
+fatal: unable to access 'https://bwi-tfs.wyle.com/IS-09/Hawkeye%20AI_ML/_git/RPCS%20Predictive%20Model/': server certificate verification failed. CAfile: /etc/ssl/certs/ca-certificates.crt CRLfile: none
+
+
+Git Repo: https://bwi-tfs.wyle.com/IS-09/Hawkeye%20AI_ML/_git/RPCS%20Predictive%20Model
+
+Git Repo lik:
+https://bwi-tfs.wyle.com/IS-09/Hawkeye%20AI_ML/_git/RPCS%20Predictive%20Model
+
+git remote set-url origin https://bwi-tfs.wyle.com/IS-09/Hawkeye%20AI_ML/_git/RPCS%20Predictive%20Model
+
+ssh greg.martin@volta1.dev.ad.centauricorp.com
+ssh greg.martin@10.111.66.16
+ssh -v greg.martin@10.111.66.16
+
+python3 src/main.py --output_dir experiments --comment "classification from Scratch" --name SpokenArabicDigits_fromScratch --records_file Classification_records.xls --data_dir Classification/Multivariate_ts/SpokenArabicDigits/ --data_class tsra --pattern TRAIN --val_pattern TEST --epochs 400 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy
+python3 src/main.py --output_dir experiments --comment "classification from Scratch" --name SpokenArabicDigits_fromScratch --records_file Classification_records.xls --data_dir Classification/Multivariate_ts/SpokenArabicDigits/ --data_class tsra --pattern TRAIN --val_pattern TEST --epochs 4 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy
+
+tensorboard --logdir experiments/SpokenArabicDigits_fromScratch_2025-01-28_14-10-47_iT6/tb_summaries
+tensorboard --logdir experiments/SpokenArabicDigits_fromScratch_2025-02-08_09-15-07_30D/tb_summaries
+tensorboard --logdir experiments/BeijingPM25Quality_fromScratch_Regression_2023-12-19_16-28-33_e3E/tb_summaries/
+
+tensorboard --inspect --logdir experiments/RPCS_2_fromScratch_2025-02-05_05-58-34_3FZ/tb_summaries
+
+tensorboard --logdir experiments/SpokenArabicDigits_fromScratch_2025-02-09_08-13-49_jnW/tb_summaries
+tensorboard --logdir experiments/RPCS_2_fromScratch_2025-02-11_08-23-48_H00/tb_summaries
+tensorboard --logdir experiments/RPCS_2_fromScratch_2025-02-25_13-01-09_wxe
+tensorboard --inspect --logdir experiments/RPCS_2_fromScratch_2025-02-25_13-01-09_wxe
+
+tensorboard --logdir experiments/RPCS_c_30_fromScratch_2025-03-26_13-39-06_LXv
+
+tensorboard --logdir experiment/olds/RPCS_c_30_fromScratch_2025-03-26_13-39-06_LXv
+
+http://localhost:6006/
+
+
+python3 src/main.py --output_dir experiments --comment "classification from Scratch" --name RPCS_fromScratch --records_file Classification_records.xls --data_dir Classification/Multivariate_ts/RPCS/ --data_class tsra --pattern TRAIN --val_pattern TEST --epochs 100 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy > RPCS.log
+
+binary-classification: (focal loss)
+# python3 src/main.py --output_dir experiments --comment "classification from Scratch" --name RPCS_fromScratch --records_file Classification_records.xls --data_dir Classification/Multivariate_ts/RPCS/ --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 4 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task binary-classification  --key_metric accuracy
+
+
+  python3 src/main.py --output_dir experiments --comment "classification from Scratch" --name RPCS_2_fromScratch --records_file Classification_records.xls --data_dir Classification/Multivariate_ts/RPCS/RPCS_2 --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 4 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 32
+  python3 src/main.py --output_dir experiments --comment "classification from Scratch" --name RPCS_2_fromScratch --records_file Classification_records.xls --data_dir Classification/Multivariate_ts/RPCS/RPCS_2 --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 4 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric loss
+
+
+ # 1st test of focal_loss on gpu for 32 epochs: ~ 1/2 hour /epochs == 16 hours
+ nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch" --name RPCS_2_fromScratch --records_file Classification_records.xls --data_dir Classification/Multivariate_ts/RPCS/RPCS_2 --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 32  > mvtst_log_32_epoch_gpu.txt &
+ 
+3-8-2025: test bit code clustering: +/- Group, +/- 30 days, using focal loss, on gpus: 0,1,2,3 epochs =32. 
+
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 0 Days" --name RPCS_c_0_fromScratch --records_file Classification_records_c_0.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 32 --gpu 0  > mvtst_log_32_epoch_gpu_0_c_0.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 32 --gpu 1  > mvtst_log_32_epoch_gpu_1_c_30.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Group Cluster, 0 Days" --name RPCS_gc_0_fromScratch --records_file Classification_records_gc_0.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Group_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 32 --gpu 2  > mvtst_log_32_epoch_gpu_2_gc_0.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Group Cluster, 30 Days" --name RPCS_gc_30_fromScratch --records_file Classification_records_gc_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Group_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 32 --gpu 3  > mvtst_log_32_epoch_gpu_3_gc_30.txt &
+ 
+ 3-18-25:
+ Test new versions of clustered datasets:
+scp -r  RPCS_Clust_0_day kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/classification/Multivariate_ts/RPCS
+scp -r  RPCS_Clust_30_day kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/classification/Multivariate_ts/RPCS
+scp -r  RPCS_Group_Clust_0_day kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/classification/Multivariate_ts/RPCS
+scp -r  RPCS_Group_Clust_30_day kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/classification/Multivariate_ts/RPCS
+
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 0 Days" --name RPCS_c_0_fromScratch --records_file Classification_records_c_0.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1 --gpu 0  > mvtst_log_1_epoch_gpu_0_c_0.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1 --gpu 1  > mvtst_log_1_epoch_gpu_1_c_30.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Group Cluster, 0 Days" --name RPCS_gc_0_fromScratch --records_file Classification_records_gc_0.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Group_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1 --gpu 2  > mvtst_log_1_epoch_gpu_2_gc_0.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Group Cluster, 30 Days" --name RPCS_gc_30_fromScratch --records_file Classification_records_gc_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Group_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1 --gpu 3  > mvtst_log_1_epoch_gpu_3_gc_30.txt &
+
+scp loss.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/models/loss.py
+
+scp -r  RPCS_2 kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/classification/Multivariate_ts/RPCS
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch" --name RPCS_2_fromScratch --records_file Classification_records.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_2 --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 32  > mvtst_log_32_epoch_gpu.txt &
+ 
+# run on MacOS:
+python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 0 Days" --name RPCS_c_0_fromScratch --records_file Classification_records_c_0.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1
+
+python3 src/main.py --output_dir experiments --comment "classification from Scratch"                 --name RPCS_2_fromScratch   --records_file Classification_records.xls     --data_dir classification/Multivariate_ts/RPCS/RPCS_2           --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 32 
+python3 src/main.py --output_dir experiments --comment "classification from Scratch"                 --name RPCS_2_fromScratch   --records_file Classification_records.xls     --data_dir classification/Multivariate_ts/RPCS/RPCS_2           --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1  --gpu 0
+
+# test with 1536 sample size:
+python3 src/main.py --output_dir experiments --comment "classification from Scratch" --name RPCS_2_fromScratch --records_file Classification_records.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1  --gpu 0
+
+python3 src/main.py --output_dir experiments --comment "classification from Scratch" --name RPCS_2_fromScratch --records_file Classification_records.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 2
+
+
+python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 0 Days" --name RPCS_c_0_fromScratch --records_file Classification_records_c_0.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 0
+python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 32 --gpu 1
+python3 src/main.py --output_dir experiments --comment "classification from Scratch Group Cluster, 0 Days" --name RPCS_gc_0_fromScratch --records_file Classification_records_gc_0.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Group_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 32 --gpu 2
+python3 src/main.py --output_dir experiments --comment "classification from Scratch Group Cluster, 30 Days" --name RPCS_gc_30_fromScratch --records_file Classification_records_gc_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Group_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 32 --gpu 3
+
+python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 0 Days" --name RPCS_c_0_fromScratch --records_file Classification_records_c_0.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1 --gpu 0
+
+3-20-2025: test bit code clustering: +/- Group, +/- 30 days, using focal loss, on gpus: 0,1,2,3 epochs =64 max_length = 512 batch_size=64
+
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 0 Days" --name RPCS_c_0_fromScratch --records_file Classification_records_c_0.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 0  > mvtst_log_64_epoch_gpu_0_c_0.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 1  > mvtst_log_64_epoch_gpu_1_c_30.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Group Cluster, 0 Days" --name RPCS_gc_0_fromScratch --records_file Classification_records_gc_0.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Group_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2  > mvtst_log_64_epoch_gpu_2_gc_0.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Group Cluster, 30 Days" --name RPCS_gc_30_fromScratch --records_file Classification_records_gc_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Group_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 3  > mvtst_log_64_epoch_gpu_3_gc_30.txt &
+
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_64_epoch_gpu_0_c_0.txt .
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_64_epoch_gpu_1_c_30.txt .
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_64_epoch_gpu_2_gc_0.txt .
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtst_log_64_epoch_gpu_3_gc_30.txt .
+
+
+3-24-2025 From Matthew Virts:
+
+Here's a short writeup on calculating real time ppv and miss rate:
+ 
+Real Time PPV & Miss Rate Calculation
+Parameters:
+Detection Window: 30 days following a detection
+Miss Window: 30 days preceding a failure
+Definitions:
+Failure: An event indicating the target failure occurred.
+Detection: A model output indicating that an abnormal condition is likely and needs attention
+Merged Detection: Groups of Detections by overlapping PPV Window
+Pre-processing:
+Merge detections with overlapping PPV Windows into Merged Detections starting at the first detection window and ending
+at the end of the last detection window. 
+Non-overlapping detections are included in the set of Merged Detections unaltered.
+
+Label merged detections as True if they contain at least one failure or False if they contain no failures
+
+Label Failures as Hit if their miss window contains at least one detection or Miss if not.
+
+Real Time PPV = Count of True Merged Detections / Count of all Merged Detections
+
+Real Time Miss Rate = Count of Hit Failures / Count of all Failures
+
+Paranoia = Total time covered by all Merged Detections / Total time represented in evaluated data
+ 
+3-24-2025 Configure test experiment:
+
+# run on cpu:
+python3 src/main.py --output_dir experiments --comment "classification from Trained Cluster, 30 Days" --name RPCS_c_30_trained --records_file Classification_records_c_30_trained.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --lr 0.001  --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1   --load_model experiments/RPCS_c_30_fromScratch_2025-03-20_12-45-24_Z7Z/checkpoints/model_best.pth --test_only testset --gpu 1 >  mvtest_log_1_epoch_gpu_1_c_30.txt
+
+# fix an issue with torch tensor requires_grad = true
+scp src/running.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/running.py
+scp src/main.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/main.py
+
+scp kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/mvtest_log_1_epoch_gpu_1_c_30.txt .
+
+scp -r kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/experiments/RPCS_c_30_fromScratch_2025-03-20_12-45-24_Z7Z experiments/
+scp -r kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/experiments/RPCS_c_30_fromScratch_2025-03-26_13-39-06_LXv experiments/
+ 
+# Test PPV and MISS rate:
+python3 src/main.py --output_dir experiments --comment "classification from Trained Cluster, 30 Days" --name RPCS_c_30_trained --records_file Classification_records_c_30_trained.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --lr 0.001  --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1   --load_model experiments/RPCS_c_30_fromScratch_2025-03-20_12-45-24_Z7Z/checkpoints/model_best.pth --test_only testset
+
+scp src/utils/analysis.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/utils/analysis.py
+
+# Fix for tensorboard summary writing:
+scp src/main.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/main.py
+scp src/running.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/running.py
+
+# 3-26-2025
+# Test tensorboard logging:
+python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 1  > mvtst_log_64_epoch_gpu_1_c_30.txt &
+python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 1
+
+# 3-27-2025
+python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --focal_loss
+scp src/main.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/main.py
+scp src/options.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/options.py
+
+3-28,29,30,31-2025 and 4-1,2-25
+
+1: focal loss enabled
+nohup python3 src/main.py --output_dir experiments/focal_loss_enabled --comment "classification from Scratch Cluster, 0 Days with focal loss enabled" --name RPCS_c_0_fromScratch_focal_loss_enabled --records_file classification_records/fl/Classification_records_c_0_focal_loss_enabled.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 0 --focal_loss > logs/focal_loss_enabled/mvtst_log_64_epoch_gpu_0_c_0_fl.txt &
+nohup python3 src/main.py --output_dir experiments/focal_loss_enabled --comment "classification from Scratch Cluster, 30 Days with focal loss enabled" --name RPCS_c_30_fromScratch_focal_loss_enabled --records_file classification_records/fl/Classification_records_c_30_focal_loss_enabled.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day  --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 1 --focal_loss  > logs/focal_loss_enabled/mvtst_log_64_epoch_gpu_1_c_30_fl.txt &
+nohup python3 src/main.py --output_dir experiments/focal_loss_enabled --comment "classification from Scratch Group Cluster, 0 Day with focal loss enableds" --name RPCS_gc_0_fromScratch_focal_loss_enabled --records_file classification_records/fl/Classification_records_gc_0_focal_loss_enabled.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Group_Clust_0_day  --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2 --focal_loss > logs/focal_loss_enabled/mvtst_log_64_epoch_gpu_2_gc_0_fl.txt &
+nohup python3 src/main.py --output_dir experiments/focal_loss_enabled --comment "classification from Scratch Group Cluster, 30 Days with focal loss enabled" --name RPCS_gc_30_fromScratch_focal_loss_enabled --records_file classification_records/fl/Classification_records_gc_30_focal_loss_enabled.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Group_Clust_30_day  --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 3 --focal_loss > logs/focal_loss_enabled/mvtst_log_64_epoch_gpu_3_gc_30_fl.txt &
+
+# debug:
+python3 src/main.py --output_dir experiments/focal_loss_enabled --comment "classification from Scratch Cluster, 0 Days with focal loss enabled" --name RPCS_c_0_fromScratch_focal_loss_enabled --records_file Classification_records_c_0_focal_loss_enabled.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 0 --focal_loss
+scp src/running.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/running.py
+
+scp -r  kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/experiments/focal_loss_enabled .
+scp -r  kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/logs/focal_loss_enabled .
+
+2: focal loss NOT enabled
+nohup python3 src/main.py --output_dir experiments/focal_loss_not_enabled --comment "classification from Scratch Cluster, 0 Days without focal loss enabled" --name RPCS_c_0_fromScratch_focal_loss_not_enabled --records_file classification_records/nfl/Classification_records_c_0_focal_loss_not_enabled.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 0 >  logs/focal_loss_not_enabled/mvtst_log_64_epoch_gpu_0_c_0_nfl.txt &
+nohup python3 src/main.py --output_dir experiments/focal_loss_not_enabled --comment "classification from Scratch Cluster, 30 Days without focal loss enabled" --name RPCS_c_30_fromScratch_focal_loss_not_enabled --records_file classification_records/nfl/Classification_records_c_30_focal_loss_not_enabled.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 1 > logs/focal_loss_not_enabled/mvtst_log_64_epoch_gpu_1_c_30_nfl.txt &
+nohup python3 src/main.py --output_dir experiments/focal_loss_not_enabled --comment "classification from Scratch Group Cluster, 0 Day without focal loss enableds" --name RPCS_gc_0_fromScratch_focal_loss_not_enabled --records_file classification_records/nfl/Classification_records_gc_0_focal_loss_not_enabled.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Group_Clust_0_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2 > logs/focal_loss_not_enabled/mvtst_log_64_epoch_gpu_2_gc_0_nfl.txt &
+nohup python3 src/main.py --output_dir experiments/focal_loss_not_enabled --comment "classification from Scratch Group Cluster, 30 Days without focal loss enabled" --name RPCS_gc_30_fromScratch_focal_loss_not_enabled --records_file classification_records/nfl/Classification_records_gc_30_focal_loss_not_enabled.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Group_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2 > logs/focal_loss_not_enabled/mvtst_log_64_epoch_gpu_3_gc_30_nfl.txt &
+
+scp -r  kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/experiments/focal_loss_not_enabled .
+scp -r  kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/logs/focal_loss_not_enabled .
+
+3: L1 regularization
+Not Available
+
+4: L2 regulation + global
+nohup python3 src/main.py --output_dir experiments/l2r_g --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.01 global" --name RPCS_c_30_fromScratch_l2r_g_01 --records_file  classification_records/l2r_g/Classification_records_c_30_l2r_g_01.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 0  --focal_loss --l2_reg 0.01  --global_reg > logs/l2r_g/mvtst_log_64_epoch_gpu_0_c_30_l2r_01_g.txt &
+nohup python3 src/main.py --output_dir experiments/l2r_g --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.02 global" --name RPCS_c_30_fromScratch_l2r_g_02 --records_file  classification_records/l2r_g/Classification_records_c_30_l2r_g_02.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 1  --focal_loss --l2_reg 0.02  --global_reg > logs/l2r_g/mvtst_log_64_epoch_gpu_1_c_30_lr2_02_g.txt &
+nohup python3 src/main.py --output_dir experiments/l2r_g --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.05 global" --name RPCS_c_30_fromScratch_l2r_g_05 --records_file  classification_records/l2r_g/Classification_records_c_30_l2r_g_05.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2  --focal_loss --l2_reg 0.05  --global_reg > logs/l2r_g/mvtst_log_64_epoch_gpu_2_c_30_l2r_05_g.txt &
+nohup python3 src/main.py --output_dir experiments/l2r_g --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.10 global" --name RPCS_c_30_fromScratch_l2r_g_10 --records_file  classification_records/l2r_g/Classification_records_c_30_l2r_g_10.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2  --focal_loss --l2_reg 0.10  --global_reg > logs/l2r_g/mvtst_log_64_epoch_gpu_3_c_30_l2r_10_g.txt &
+
+scp -r  kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/experiments/l2r_g .
+
+5: L2 regulation  - no global
+nohup python3 src/main.py --output_dir experiments/l2r --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.01 no global" --name RPCS_c_30_fromScratch_l2r_01 --records_file classification_records/l2r/Classification_records_c_30_l2r_01.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 0  --focal_loss --l2_reg 0.01 > logs/l2r/mvtst_log_64_epoch_gpu_0_c_30_l2_01_ng.txt &
+nohup python3 src/main.py --output_dir experiments/l2r --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.02 no global" --name RPCS_c_30_fromScratch_l2r_02 --records_file classification_records/l2r/Classification_records_c_30_l2r_02.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 1  --focal_loss --l2_reg 0.02 > logs/l2r/mvtst_log_64_epoch_gpu_1_c_30_l2_02_ng.txt &
+nohup python3 src/main.py --output_dir experiments/l2r --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.05 no global" --name RPCS_c_30_fromScratch_l2r_05 --records_file classification_records/l2r/Classification_records_c_30_l2r_05.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2  --focal_loss --l2_reg 0.05 > logs/l2r/mvtst_log_64_epoch_gpu_2_c_30_l2_05_ng.txt &
+nohup python3 src/main.py --output_dir experiments/l2r --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.10 no global" --name RPCS_c_30_fromScratch_l2r_10 --records_file classification_records/l2r/Classification_records_c_30_l2r_10.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2  --focal_loss --l2_reg 0.10 > logs/l2r/mvtst_log_64_epoch_gpu_2_c_30_l2_10_ng.txt &
+
+scp -r  kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/experiments/l2r .
+
+# fix issue withtotal_loss = mean_loss + self.l2_reg * l2_reg_loss(self.model).to(self.device)
+scp src/running.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/running.py
+scp src/models/loss.py kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/src/models/loss.py
+
+6: Learning rate
+nohup python3 src/main.py --output_dir experiments/lr --comment "classification from Scratch Cluster, 30 Days with focal loss enabled LR 0.001"   --name RPCS_c_30_fromScratch_lr_001   --records_file classification_records/lr/Classification_records_c_30_lr_001.xls   --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001   --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 0  --focal_loss  > mvtst_log_64_epoch_gpu_0_c_30_lr_001.txt &
+nohup python3 src/main.py --output_dir experiments/lr --comment "classification from Scratch Cluster, 30 Days with focal loss enabled LR 0.0001"  --name RPCS_c_30_fromScratch_lr_0001  --records_file classification_records/lr/Classification_records_c_30_lr_0001.xls  --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.0001  --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 1  --focal_loss  > mvtst_log_64_epoch_gpu_1_c_30_lr_0001.txt &
+nohup python3 src/main.py --output_dir experiments/lr --comment "classification from Scratch Cluster, 30 Days with focal loss enabled LR 0.00001" --name RPCS_c_30_fromScratch_lr_00001 --records_file classification_records/lr/Classification_records_c_30_lr_00001.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.00001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2  --focal_loss  > mvtst_log_64_epoch_gpu_2_c_30_lr_00001.txt &
+nohup python3 src/main.py --output_dir experiments/lr --comment "classification from Scratch Cluster, 30 Days with focal loss enabled LR 0.01"    --name RPCS_c_30_fromScratch_lr_01    --records_file classification_records/lr/Classification_records_c_30_lr_01.xls    --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.01    --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2  --focal_loss  > mvtst_log_64_epoch_gpu_2_c_30_lr_01.txt &
+
+scp -r  kah1608-ep@volta2.aero.local:/home/kah1608-ep/mvts_transformer/experiments/lr .
+
+7: LR Annealing
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.01 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 0  --focal_loss --l2_reg 0.01 > logs/lr/mvtst_log_64_epoch_gpu_0_c_30_lr_001.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.02 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 1  --focal_loss --l2_reg 0.02 > logs/lr/mvtst_log_64_epoch_gpu_1_c_30_lr_0001.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.05 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2  --focal_loss --l2_reg 0.05 > logs/lr/mvtst_log_64_epoch_gpu_2_c_30_lr_00001.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.10 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2  --focal_loss --l2_reg 0.10 > logs/lr/mvtst_log_64_epoch_gpu_2_c_30_lr_01.txt &
+
+8: focal loss - alpha
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.01 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 0  --focal_loss --l2_reg 0.01 > mvtst_log_64_epoch_gpu_0_c_30_l2_01_ng.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.02 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 1  --focal_loss --l2_reg 0.02 > mvtst_log_64_epoch_gpu_1_c_30_l2_02_ng.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.05 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2  --focal_loss --l2_reg 0.05 > mvtst_log_64_epoch_gpu_2_c_30_l2_05_ng.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.10 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 3  --focal_loss --l2_reg 0.10 > mvtst_log_64_epoch_gpu_3_c_30_l2_10_ng.txt &
+
+9: local loss - gamma
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.01 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 0  --focal_loss --l2_reg 0.01 > mvtst_log_64_epoch_gpu_0_c_30_l2_01_ng.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.02 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 1  --focal_loss --l2_reg 0.02 > mvtst_log_64_epoch_gpu_1_c_30_l2_02_ng.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.05 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2  --focal_loss --l2_reg 0.05 > mvtst_log_64_epoch_gpu_2_c_30_l2_05_ng.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.10 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 3  --focal_loss --l2_reg 0.10 > mvtst_log_64_epoch_gpu_3_c_30_l2_10_ng.txt &
+
+10: focal loss - alpha + gamma
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.01 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 0  --focal_loss --l2_reg 0.01 > mvtst_log_64_epoch_gpu_0_c_30_l2_01_ng.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.02 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 1  --focal_loss --l2_reg 0.02 > mvtst_log_64_epoch_gpu_1_c_30_l2_02_ng.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.05 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2  --focal_loss --l2_reg 0.05 > mvtst_log_64_epoch_gpu_2_c_30_l2_05_ng.txt &
+nohup python3 src/main.py --output_dir experiments --comment "classification from Scratch Cluster, 30 Days with focal loss enabled L2 reg 0.10 no global" --name RPCS_c_30_fromScratch --records_file Classification_records_c_30.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 3  --focal_loss --l2_reg 0.10 > mvtst_log_64_epoch_gpu_3_c_30_l2_10_ng.txt &
+
+11: Optuna
+
+http://localhost:8888/tree?token=f53949be-8488-4926-b166-7205ea665fee
+
+http://localhost:8888/tree?token=6c194489ce929b34585f2d3cd8d6e0c50e226a14415a44bc
+
+http://localhost:8888/tree?token=93044958-bb7f-4585-b66a-f217dc7d52b3
+
+
+4-12-2025 Evaluate test data sets for Real Time PPV and MISS rate determination:
+# run on cpu:
+python3 src/main.py --output_dir experiments/rt_ppv_miss --comment "RT PPV/MISS classification from Trained Cluster, 30 Days" --name RPCS_c_30_trained_rt_ppv --records_file classification_records/rt_ppv/Classification_records_c_30_trained_tst_1.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_RT_PPV_MISS_1 --data_class tsra  --pattern TEST --val_pattern TEST --test_pattern TEST --lr 0.001  --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1  --load_model experiments/old/RPCS_c_30_fromScratch_2025-03-20_12-45-24_Z7Z/checkpoints/model_best.pth --test_only testset --focal_loss  >  logs/rt_ppv/mvtest_rt_ppv_1_c_30.txt
+python3 src/main.py --output_dir experiments/rt_ppv_miss --comment "RT PPV/MISS classification from Trained Cluster, 30 Days" --name RPCS_c_30_trained_rt_ppv --records_file classification_records/rt_ppv/Classification_records_c_30_trained_tst_1.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_RT_PPV_MISS_1 --data_class tsra  --pattern TEST --val_pattern TEST --test_pattern TEST --lr 0.001  --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1  --load_model experiments/old/RPCS_c_30_fromScratch_2025-03-20_12-45-24_Z7Z/checkpoints/model_best.pth --test_only testset --focal_loss
+
+3-24-2025 Configure test experiment:
+# run on cpu:
+python3 src/main.py --output_dir experiments/rt_ppv_miss --comment "classification from Trained Cluster,            30 Days" --name RPCS_c_30_trained         --records_file classification_records/rt_ppv/Classification_records_c_30_trained_tst_o.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day  --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --lr 0.001  --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1 --load_model experiments/old/RPCS_c_30_fromScratch_2025-03-20_12-45-24_Z7Z/checkpoints/model_best.pth --test_only testset  --focal_loss  >  logs/rt_ppv/mvtest_log_1_epoch_gpu_1_c_30.txt
+python3 src/main.py --output_dir experiments/rt_ppv_miss --comment "classification from Trained Cluster,            30 Days" --name RPCS_c_30_trained         --records_file classification_records/rt_ppv/Classification_records_c_30_trained_tst_o.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day  --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --lr 0.001  --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1 --load_model experiments/old/RPCS_c_30_fromScratch_2025-03-20_12-45-24_Z7Z/checkpoints/model_best.pth --test_only testset  --focal_loss
+
+4-13-2025 Run a batch of tests for Real Time PPV and MISS Rate evaluation
+python3 src/main.py --test --output_dir experiments/rt_ppv_miss --comment "RT PPV/MISS classification from Trained Cluster, 30 Days" --name RPCS_c_30_trained_rt_ppv --records_file classification_records/rt_ppv/Classification_records_c_30_trained_tst_1.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_RT_PPV_MISS --data_class tsra  --pattern TEST --val_pattern TEST --test_pattern TEST --lr 0.001  --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1  --load_model experiments/old/RPCS_c_30_fromScratch_2025-03-20_12-45-24_Z7Z/checkpoints/model_best.pth --test_only testset --focal_loss --inference_path_out inference_results.json  <== not needed
+python3 src/main.py --test --output_dir experiments/rt_ppv_miss --comment "RT PPV/MISS classification from Trained Cluster, 30 Days" --name RPCS_c_30_trained_rt_ppv --records_file classification_records/rt_ppv/Classification_records_c_30_trained_tst_1.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_RT_PPV_MISS --data_class tsra  --pattern TEST --val_pattern TEST --test_pattern TEST --lr 0.001  --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1  --load_model experiments/old/RPCS_c_30_fromScratch_2025-03-20_12-45-24_Z7Z/checkpoints/model_best.pth --test_only testset --focal_loss    <== works
+
+
+python3 src/main.py --test  --output_dir experiments/rt_ppv_miss --comment "classification from Trained Cluster,             30 Days" --name RPCS_c_30_trained         --records_file classification_records/rt_ppv/Classification_records_c_30_trained_tst_o.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_Clust_30_day_test  --data_class tsra --pattern TEST --val_pattern TEST --test_pattern TEST --lr 0.001  --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1 --load_model experiments/old/RPCS_c_30_fromScratch_2025-03-20_12-45-24_Z7Z/checkpoints/model_best.pth --test_only testset  --focal_loss
+
+
+### 05-17-25 - Retain model
+nohup python3 src/main.py --output_dir experiments/retrain --comment "classification from Scratch Retrain, no focal loss enabled LR 0.00001" --name RPCS_Retrain_fromScratch_lr_00001 --records_file classification_records/retrain/Classification_records_retrain_lr_00001.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_RETRAIN --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.00001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64 --gpu 2   > logs/retrain/mvtst_log_64_epoch_gpu_2_retrain_lr_00001.txt &
+      python3 src/main.py --output_dir experiments/retrain --comment "classification from Scratch Retrain, no focal loss enabled LR 0.00001" --name RPCS_Retrain_fromScratch_lr_00001 --records_file classification_records/retrain/Classification_records_retrain_lr_00001.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_RETRAIN --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.00001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64           > logs/retrain/mvtst_log_64_epoch_gpu_2_retrain_lr_00001.txt &
+
+python3 src/main.py --output_dir experiments/retrain --comment "classification from Scratch Retrain, no focal loss enabled LR 0.00001" --name RPCS_Retrain_fromScratch_lr_00001 --records_file classification_records/retrain/Classification_records_retrain_lr_00001.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_RETRAIN --data_class tsra --pattern TRAIN --val_pattern VALID --test_pattern TEST --epochs 32 --lr 0.00001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64
+
+python3 src/main.py --output_dir experiments/retrain --comment "classification from Scratch Retrain, no focal loss enabled LR 0.00001" --name RPCS_Retrain_fromScratch_lr_00001 --records_file classification_records/retrain/Classification_records_retrain_lr_00001.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_RETRAIN --data_class tsra                                                        --epochs 32  --lr 0.00001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64
+
+python3 src/main.py --output_dir experiments/retrain --comment "classification from Scratch Retrain, no focal loss enabled LR 0.00001" --name RPCS_Retrain_fromScratch_lr_00001 --records_file classification_records/retrain/Classification_records_retrain_lr_00001.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_RETRN   --data_class tsra --pattern TRAIN --val_pattern VALID                    --epochs 128 --lr 0.00001 --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 64                > logs/retrain/mvtst_log_128_epoch_retrain_lr_00001.txt &
+
+
+tail -f mvtst_log_128_epoch_retrain_lr_00001.txt
+
+
+config:
+{'config_filepath': None, 'output_dir': 'experiments/retrain/RPCS_Retrain_fromScratch_lr_00001_2025-05-17_10-42-19_XCS', 'data_dir': 'classification/Multivariate_ts/RPCS/RPCS_RETRAIN', 'inference_path_out': 'inference_results.json', 'load_model': None, 'resume': False, 'change_output': False, 'save_all': False, 'experiment_name': 'RPCS_Retrain_fromScratch_lr_00001', 'comment': 'classification from Scratch Retrain, no focal loss enabled LR 0.00001', 'no_timestamp': False, 'records_file': 'classification_records/retrain/Classification_records_retrain_lr_00001.xls', 'console': False, 'print_interval': 1, 'gpu': '0', 'n_proc': -1, 'num_workers': 0, 'seed': None, 'test': False, 'limit_size': None, 'test_only': None, 'data_class': 'tsra', 'labels': None, 'test_from': None, 'test_ratio': 0, 'val_ratio': 0, 'pattern': 'TRAIN', 'val_pattern': 'VALID', 'test_pattern': 'TEST', 'normalization': 'standardization', 'norm_from': None, 'subsample_factor': None, 'task': 'classification', 'masking_ratio': 0.15, 'mean_mask_length': 3, 'mask_mode': 'separate', 'mask_distribution': 'geometric', 'exclude_feats': None, 'mask_feats': [0, 1], 'start_hint': 0.0, 'end_hint': 0.0, 'harden': False, 'epochs': 32, 'val_interval': 2, 'optimizer': 'RAdam', 'lr': 1e-05, 'lr_step': [1000000], 'lr_factor': [0.1], 'batch_size': 64, 'l2_reg': 0, 'global_reg': False, 'key_metric': 'accuracy', 'freeze': False, 'model': 'transformer', 'max_seq_len': None, 'data_window_len': None, 'd_model': 64, 'dim_feedforward': 256, 'num_heads': 8, 'num_layers': 3, 'dropout': 0.1, 'pos_encoding': 'learnable', 'activation': 'gelu', 'normalization_layer': 'BatchNorm', 'focal_loss': False, 'focal_loss_alpha': 0.25, 'focal_loss_gamma': 2.0, 'initial_timestamp': '2025-05-17_10-42-19', 'save_dir': 'experiments/retrain/RPCS_Retrain_fromScratch_lr_00001_2025-05-17_10-42-19_XCS/checkpoints', 'pred_dir': 'experiments/retrain/RPCS_Retrain_fromScratch_lr_00001_2025-05-17_10-42-19_XCS/predictions', 'tensorboard_dir': 'experiments/retrain/RPCS_Retrain_fromScratch_lr_00001_2025-05-17_10-42-19_XCS/tb_summaries'}
+
+{'config_filepath': None, 'output_dir': 'experiments/test/RPCS_Retrain_fromScratch_lr_00001_2025-05-18_09-35-38_sWu', 'data_dir': 'classification/Multivariate_ts/RPCS/RPCS_RETRAIN', 'inference_path_out': 'inference_results.json', 'load_model': None, 'resume': False, 'change_output': False, 'save_all': False, 'experiment_name': 'RPCS_Retrain_fromScratch_lr_00001', 'comment': 'classification from Scratch Retrain, no focal loss enabled LR 0.00001', 'no_timestamp': False, 'records_file': 'classification_records/retrain/Classification_records_retrain_lr_00001.xls', 'console': False, 'print_interval': 1, 'gpu': '0', 'n_proc': -1, 'num_workers': 0, 'seed': None, 'test': False, 'limit_size': None, 'test_only': None, 'data_class': 'tsra', 'labels': None, 'test_from': None, 'test_ratio': 0, 'val_ratio': 0, 'pattern': 'TRAIN', 'val_pattern': 'VALID', 'test_pattern': None, 'normalization': 'standardization', 'norm_from': None, 'subsample_factor': None, 'task': 'classification', 'masking_ratio': 0.15, 'mean_mask_length': 3, 'mask_mode': 'separate', 'mask_distribution': 'geometric', 'exclude_feats': None, 'mask_feats': [0, 1], 'start_hint': 0.0, 'end_hint': 0.0, 'harden': False, 'epochs': 128, 'val_interval': 2, 'optimizer': 'RAdam', 'lr': 1e-05, 'lr_step': [1000000], 'lr_factor': [0.1], 'batch_size': 64, 'l2_reg': 0, 'global_reg': False, 'key_metric': 'accuracy', 'freeze': False, 'model': 'transformer', 'max_seq_len': None, 'data_window_len': None, 'd_model': 64, 'dim_feedforward': 256, 'num_heads': 8, 'num_layers': 3, 'dropout': 0.1, 'pos_encoding': 'learnable', 'activation': 'gelu', 'normalization_layer': 'BatchNorm', 'focal_loss': False, 'focal_loss_alpha': 0.25, 'focal_loss_gamma': 2.0, 'initial_timestamp': '2025-05-18_09-35-38', 'save_dir': 'experiments/test/RPCS_Retrain_fromScratch_lr_00001_2025-05-18_09-35-38_sWu/checkpoints', 'pred_dir': 'experiments/test/RPCS_Retrain_fromScratch_lr_00001_2025-05-18_09-35-38_sWu/predictions', 'tensorboard_dir': 'experiments/test/RPCS_Retrain_fromScratch_lr_00001_2025-05-18_09-35-38_sWu/tb_summaries'}
+
+{'config_filepath': None, 'output_dir': 'experiments/test/RPCS_Retrain_fromScratch_lr_00001_2025-05-18_10-05-57_ai9', 'data_dir': 'classification/Multivariate_ts/RPCS/RPCS_RETRAIN', 'inference_path_out': 'inference_results.json', 'load_model': None, 'resume': False, 'change_output': False, 'save_all': False, 'experiment_name': 'RPCS_Retrain_fromScratch_lr_00001', 'comment': 'classification from Scratch Retrain, no focal loss enabled LR 0.00001', 'no_timestamp': False, 'records_file': 'classification_records/retrain/Classification_records_retrain_lr_00001.xls', 'console': False, 'print_interval': 1, 'gpu': '0', 'n_proc': -1, 'num_workers': 0, 'seed': None, 'test': False, 'limit_size': None, 'test_only': None, 'data_class': 'tsra', 'labels': None, 'test_from': None, 'test_ratio': 0, 'val_ratio': 0, 'pattern': 'TRAIN', 'val_pattern': 'VALID', 'test_pattern': None, 'normalization': 'standardization', 'norm_from': None, 'subsample_factor': None, 'task': 'classification', 'masking_ratio': 0.15, 'mean_mask_length': 3, 'mask_mode': 'separate', 'mask_distribution': 'geometric', 'exclude_feats': None, 'mask_feats': [0, 1], 'start_hint': 0.0, 'end_hint': 0.0, 'harden': False, 'epochs': 128, 'val_interval': 2, 'optimizer': 'RAdam', 'lr': 1e-05, 'lr_step': [1000000], 'lr_factor': [0.1], 'batch_size': 64, 'l2_reg': 0, 'global_reg': False, 'key_metric': 'accuracy', 'freeze': False, 'model': 'transformer', 'max_seq_len': None, 'data_window_len': None, 'd_model': 64, 'dim_feedforward': 256, 'num_heads': 8, 'num_layers': 3, 'dropout': 0.1, 'pos_encoding': 'learnable', 'activation': 'gelu', 'normalization_layer': 'BatchNorm', 'focal_loss': False, 'focal_loss_alpha': 0.25, 'focal_loss_gamma': 2.0, 'initial_timestamp': '2025-05-18_10-05-57', 'save_dir': 'experiments/test/RPCS_Retrain_fromScratch_lr_00001_2025-05-18_10-05-57_ai9/checkpoints', 'pred_dir': 'experiments/test/RPCS_Retrain_fromScratch_lr_00001_2025-05-18_10-05-57_ai9/predictions', 'tensorboard_dir': 'experiments/test/RPCS_Retrain_fromScratch_lr_00001_2025-05-18_10-05-57_ai9/tb_summaries'}
+
+
+### 5-20-2025 
+Run a batch of newly generated re-test tests for Real Time PPV and MISS Rate evaluation using the latest retraining model:
+
+python3 src/main.py --test  --output_dir experiments/rt_ppv_miss_re_tst --comment "classification from Retrained Model" --name RPCS_RE_TST --records_file classification_records/rt_ppv_re_tst/Classification_records_re_tst.xls --data_dir classification/Multivariate_ts/RPCS/RPCS_RT_PPV_MISS_RE_TST  --data_class tsra --pattern TEST --val_pattern TEST --test_pattern TEST --lr 0.00001  --optimizer RAdam  --pos_encoding learnable  --task classification  --key_metric accuracy --batch_size 1 --load_model experiments/retrain/RPCS_Retrain_fromScratch_lr_00001_2025-05-18_10-20-15_K0z/checkpoints/model_best.pth --test_only testset  --focal_loss
